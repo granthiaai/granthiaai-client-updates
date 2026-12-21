@@ -1,0 +1,17 @@
+{
+ "signatures": [
+  {
+   "keyid": "c696c17865d9ae68c2202679fdb823673917ed0b3087237a3188022468b7f85e",
+   "sig": ""
+  }
+ ],
+ "signed": {
+  "_type": "targets",
+  "expires": "2027-12-21T06:17:58Z",
+  "spec_version": "1.0.31",
+  "targets": {},
+  "version": 1,
+  "x-tuf-on-ci-expiry-period": 365,
+  "x-tuf-on-ci-signing-period": 60
+ }
+}
