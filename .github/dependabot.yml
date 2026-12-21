@@ -4,6 +4,10 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    # Take a release only once it is 3 days old: a hijacked release is usually caught and
+    # unpublished within days.
+    cooldown:
+      default-days: 3
     groups:
       tuf-on-ci:
         patterns:
