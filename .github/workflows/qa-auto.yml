@@ -1,0 +1,216 @@
+name: qa automatic signing
+
+# Signs and merges qa releases with no person involved. A qa release is a signing event on a
+# sign/qa-* branch that may change only targets/qa/** and metadata/qa.json, pushed only by the qa
+# publisher App or the tuf-on-ci App (enforced by a ruleset and re-checked by .github/qa/qa_guard.py).
+#
+# It runs on workflow_run, so it is always main's copy of this file: a pushed branch cannot bring
+# its own. The event branch is checked out as data only; nothing from it is executed.
+#
+# Each signing-event run on the branch starts this once. The guard job decides:
+#   - sign:  qa.json is unsigned; the sign job (the only one that can get AWS credentials) signs it
+#            with the qa key and pushes, which starts signing-event again
+#   - merge: qa.json is signed; the merge job checks tuf-on-ci's status and merges
+#   - skip:  the branch moved on, or its pull request does not exist yet
+
+permissions: {}
+
+on:
+  # zizmor: ignore[dangerous-triggers] deliberate: workflow_run is what guarantees main's copy runs.
+  # The event is checked out as data only (persist-credentials false, nothing from it executed), and
+  # the only run inputs used (head_branch, head_sha) reach the shell through env, always quoted.
+  workflow_run:
+    workflows: ["TUF-on-CI signing event"]
+    types: [completed]
+    branches: ["sign/qa-*"]
+
+concurrency:
+  group: qa-auto-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+env:
+  REPO: ${{ github.repository }}
+  BRANCH: ${{ github.event.workflow_run.head_branch }}
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      action: ${{ steps.guard.outputs.action }}
+      pr: ${{ steps.guard.outputs.pr }}
+    steps:
+      - name: Create GitHub App token (read only)
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.TUF_ON_CI_APP_ID }}
+          private-key: ${{ secrets.TUF_ON_CI_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: read
+
+      - name: Checkout main (the guard)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: guard
+          persist-credentials: false
+
+      - name: Checkout the event (data only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: event
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Guard
+        id: guard
+        working-directory: event
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ALLOWED_PUSHERS: ${{ vars.QA_ALLOWED_PUSHERS }}
+        run: |
+          set -euo pipefail
+          python3 ../guard/.github/qa/qa_guard.py check --repo "$REPO" --branch "$BRANCH" \
+            --head-sha "$HEAD_SHA" --allowed-pushers "$ALLOWED_PUSHERS" >> "$GITHUB_OUTPUT"
+
+  sign:
+    needs: [guard]
+    if: needs.guard.outputs.action == 'sign'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # for the qa signing role (OIDC); this job only
+      contents: read
+    steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.TUF_ON_CI_APP_ID }}
+          private-key: ${{ secrets.TUF_ON_CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Checkout the event (data only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: event
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout tuf-on-ci v0.22.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: theupdateframework/tuf-on-ci
+          ref: 93b976c27af00668cb89da60672a51319ed0d595 # v0.22.0
+          path: tuf-on-ci
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+          python-version: "3.15"
+          version-file: tuf-on-ci/uv.lock
+
+      - name: Install tuf-on-ci
+        run: | # zizmor: ignore[github-env] the venv is built from the pinned tuf-on-ci SHA, as tuf-on-ci's own actions do
+          set -euo pipefail
+          cd tuf-on-ci/repo
+          UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/tuf-on-ci-venv" uv sync --frozen --no-dev
+          echo "$RUNNER_TEMP/tuf-on-ci-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Configure AWS credentials (qa key only)
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_QA_ROLE_TO_ASSUME }}
+
+      - name: Sign qa.json and push
+        working-directory: event
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          git checkout --quiet -B "$BRANCH" "$HEAD_SHA"
+          # Exit 0 means it committed a signature; anything else (already signed, no online key,
+          # a KMS error) is a failure here, because the guard already said qa.json is unsigned.
+          tuf-on-ci-online-sign-targets --no-push qa
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" "HEAD:refs/heads/${BRANCH}"
+
+  merge:
+    needs: [guard]
+    if: needs.guard.outputs.action == 'merge'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.TUF_ON_CI_APP_ID }}
+          private-key: ${{ secrets.TUF_ON_CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Checkout main (the guard)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: guard
+          persist-credentials: false
+
+      - name: Checkout the event (data only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: event
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout tuf-on-ci v0.22.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: theupdateframework/tuf-on-ci
+          ref: 93b976c27af00668cb89da60672a51319ed0d595 # v0.22.0
+          path: tuf-on-ci
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+          python-version: "3.15"
+          version-file: tuf-on-ci/uv.lock
+
+      - name: Install tuf-on-ci
+        run: | # zizmor: ignore[github-env] the venv is built from the pinned tuf-on-ci SHA, as tuf-on-ci's own actions do
+          set -euo pipefail
+          cd tuf-on-ci/repo
+          UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/tuf-on-ci-venv" uv sync --frozen --no-dev
+          echo "$RUNNER_TEMP/tuf-on-ci-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Verify and merge
+        working-directory: event
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR: ${{ needs.guard.outputs.pr }}
+        run: |
+          set -euo pipefail
+          git checkout --quiet -B "$BRANCH" "$HEAD_SHA"
+          tuf-on-ci-status
+          python3 ../guard/.github/qa/qa_guard.py merge --repo "$REPO" --pr "$PR" --head-sha "$HEAD_SHA"
+
+  update-issue:
+    runs-on: ubuntu-latest
+    needs: [guard, sign, merge]
+    if: always() && !cancelled()
+    permissions:
+      issues: write # for modifying Issues
+      contents: read # for checking out the repository
+    steps:
+      - name: Update the issue for the workflow
+        uses: theupdateframework/tuf-on-ci/actions/update-issue@93b976c27af00668cb89da60672a51319ed0d595 # v0.22.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          success: ${{ !contains(needs.*.result, 'failure') }}
