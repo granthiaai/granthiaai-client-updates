@@ -1,0 +1,65 @@
+{
+ "signatures": [
+  {
+   "keyid": "c696c17865d9ae68c2202679fdb823673917ed0b3087237a3188022468b7f85e",
+   "sig": "30640230336bcb9bf2cd51d4e1c32e62e26bc776ff4793b973565a22c427bca132c939f2f52c5e65bee7bacadca876c0553fafad023055cb3986793b650123e37e921ea009746f6295f7390c7c8d81e367b8e5d983b8b53b8545a9af0972f919963ef4dff375"
+  }
+ ],
+ "signed": {
+  "_type": "root",
+  "consistent_snapshot": true,
+  "expires": "2027-12-21T06:17:58Z",
+  "keys": {
+   "5850736d6bc759358b7b8b02dbef9f987ddb419abfa8683db149033da8bce914": {
+    "keytype": "ecdsa",
+    "keyval": {
+     "public": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEaZFVxDKw+wJ5Aig5C0ujkvBbYPmuzaGl\npZpiheCL38nWhseMfiULH+2FzSxKGRzPQ7A2vS4+pYMzsCyQdbRiCPf53DS0ZWl1\nl0jZ2Y36Bucs5XRjneqvhBbACLZCF6SA\n-----END PUBLIC KEY-----\n"
+    },
+    "scheme": "ecdsa-sha2-nistp384",
+    "x-tuf-on-ci-online-uri": "awskms:arn:aws:kms:us-east-1:951343843336:key/b3cc814f-63e3-4b05-9e78-c3f3eaf46c93"
+   },
+   "c696c17865d9ae68c2202679fdb823673917ed0b3087237a3188022468b7f85e": {
+    "keytype": "ecdsa",
+    "keyval": {
+     "public": "-----BEGIN PUBLIC KEY-----\nMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEm4i328fk3GTaQJLHIreikkcOyAzBqVto\nwmmysvCJtZetICZrC00rnlfYl6MRpHLdTRkgN5Eg8tvAf3C1YGptPW7USpEBrj/R\nY8nILcHMO1AXNi3SGNFUOKOtMt7NVK2f\n-----END PUBLIC KEY-----\n"
+    },
+    "scheme": "ecdsa-sha2-nistp384",
+    "x-tuf-on-ci-keyowner": "@ravi-sp"
+   }
+  },
+  "roles": {
+   "root": {
+    "keyids": [
+     "c696c17865d9ae68c2202679fdb823673917ed0b3087237a3188022468b7f85e"
+    ],
+    "threshold": 1
+   },
+   "snapshot": {
+    "keyids": [
+     "5850736d6bc759358b7b8b02dbef9f987ddb419abfa8683db149033da8bce914"
+    ],
+    "threshold": 1,
+    "x-tuf-on-ci-expiry-period": 365,
+    "x-tuf-on-ci-signing-period": 60
+   },
+   "targets": {
+    "keyids": [
+     "c696c17865d9ae68c2202679fdb823673917ed0b3087237a3188022468b7f85e"
+    ],
+    "threshold": 1
+   },
+   "timestamp": {
+    "keyids": [
+     "5850736d6bc759358b7b8b02dbef9f987ddb419abfa8683db149033da8bce914"
+    ],
+    "threshold": 1,
+    "x-tuf-on-ci-expiry-period": 2,
+    "x-tuf-on-ci-signing-period": 1
+   }
+  },
+  "spec_version": "1.0.31",
+  "version": 1,
+  "x-tuf-on-ci-expiry-period": 365,
+  "x-tuf-on-ci-signing-period": 60
+ }
+}
