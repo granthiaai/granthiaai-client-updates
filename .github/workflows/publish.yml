@@ -15,11 +15,50 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     steps:
+      # Builds the TUF repository into build/. gh_pages is off so the Pages artifact can be uploaded
+      # below, after adding a landing redirect and a plain 404 page beside the TUF files.
       - id: build-and-upload-repository
         uses: theupdateframework/tuf-on-ci/actions/upload-repository@93b976c27af00668cb89da60672a51319ed0d595 # v0.22.0
         with:
-          gh_pages: true
+          gh_pages: false
           ref: ${{ inputs.ref }}
+
+      - name: Add the landing and not-found pages
+        run: |
+          set -euo pipefail
+          cat > build/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>Granthia client updates</title>
+          <meta name="robots" content="noindex">
+          <meta http-equiv="refresh" content="0; url=https://granthia.ai/">
+          <link rel="canonical" href="https://granthia.ai/">
+          </head>
+          <body>
+          <p>This address serves updates for the Granthia client. Continue to <a href="https://granthia.ai/">granthia.ai</a>.</p>
+          </body>
+          </html>
+          HTML
+          cat > build/404.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>Not found - Granthia client updates</title>
+          <meta name="robots" content="noindex">
+          </head>
+          <body>
+          <h1>Not found</h1>
+          <p>This address serves updates for the Granthia client. For Granthia, visit <a href="https://granthia.ai/">granthia.ai</a>.</p>
+          </body>
+          </html>
+          HTML
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/
 
   deploy-to-pages:
     permissions:
