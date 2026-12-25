@@ -18140,6 +18140,14 @@ var orgRulesDraftInput = external_exports.object({
   core: external_exports.string().max(1e5),
   packs: external_exports.array(orgRulesPack).max(100)
 });
+var expectedRevision = { expected_revision: external_exports.string().max(100).optional() };
+var orgRulesDraftSaveInput = orgRulesDraftInput.extend(expectedRevision);
+var orgRulesPublishInput = external_exports.object(expectedRevision).nullish();
+var orgRulesDraftChanged = external_exports.object({
+  error: external_exports.literal("draft changed"),
+  updated_by: external_exports.string().nullable(),
+  updated_at: external_exports.string().nullable()
+});
 var rulesBody = { core: external_exports.string(), packs: external_exports.array(orgRulesPack) };
 var orgRulesVersionResponse = external_exports.object({
   version: external_exports.number().int().positive(),
@@ -18154,7 +18162,10 @@ var orgRulesSummaryResponse = external_exports.object({
 var orgRulesDraftResponse = external_exports.object({
   ...rulesBody,
   updated_by: external_exports.string().nullable(),
-  updated_at: external_exports.string().nullable()
+  updated_at: external_exports.string().nullable(),
+  // Identifies this content; send it back as `expected_revision`. Optional so the web still reads a
+  // draft from an engine on the previous image during a rollout.
+  revision: external_exports.string().optional()
 });
 var orgRulesVersionsResponse = external_exports.object({
   versions: external_exports.array(external_exports.object({ version: external_exports.number().int().positive(), published_by: external_exports.string(), published_at: external_exports.string() }))
@@ -18214,7 +18225,11 @@ var orgRulesReposResponse = external_exports.object({
     created_by_total: external_exports.number().int()
   })),
   page: external_exports.number().int().positive(),
-  total: external_exports.number().int()
+  // Rows in this list, which `attention=true` narrows; `total_all` is every reported repository.
+  total: external_exports.number().int(),
+  // Both cover every page. Optional for the same rollout reason as the draft's revision.
+  total_all: external_exports.number().int().optional(),
+  needs_attention: external_exports.number().int().optional()
 });
 var orgRulesForgetAllResponse = external_exports.object({ deleted: external_exports.number().int() });
 
@@ -18613,7 +18628,7 @@ async function acquireRefreshLock(deps) {
 }
 
 // src/version.ts
-var CLIENT_VERSION = true ? "2026.12.4-qa.17" : "0.0.0-dev";
+var CLIENT_VERSION = true ? "2026.12.4-qa.22" : "0.0.0-dev";
 function compareVersions(a, b) {
   const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
