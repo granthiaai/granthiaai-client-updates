@@ -2,17 +2,17 @@
  "signatures": [
   {
    "keyid": "17ad631f9a07861f9a5c34777e498da052b51cf7a4fd1689b4989ade3ebb7d74",
-   "sig": "306402300f82b82a22d3d6f7d3a1d3e9fd38f4fb8e7729ce11e9f2ffc146e420e6745fcc4f8fb3c95bf3540af67c12c5091a66c00230333af85e393439abd03b46a4083e013511f2bce4dfdea47c6757499e1c6a131df1064dbf37c3e961be6e772c8dd305db"
+   "sig": "3066023100fe9310c5b6c988080d3dfbab4270b156f132101d2a372e23322219cf42eda473b59fb83a57126849491407ae770d0e7802310095a3c6fdcbee7a7b1e513196ceb49d97e635428cb04552e8a02f209fb95e3d479a7ddcc8b21642a7879639e7131089d6"
   }
  ],
  "signed": {
   "_type": "targets",
-  "expires": "2027-12-25T06:32:54Z",
+  "expires": "2027-12-25T07:09:30Z",
   "spec_version": "1.0.31",
   "targets": {
    "qa/channel.json": {
     "hashes": {
-     "sha256": "57462fd3e6ab3bfe24f483b22b8dd601640472da7c091a2a90b9887526c09250"
+     "sha256": "ac468ef4edda100b4b409796bfcd12b53e49035f1fde7e168341ed596f2dc9bf"
     },
     "length": 45
    },
@@ -87,9 +87,27 @@
      "sha256": "160695307250f9ce035cdf3015dbfe1d9e4d58a6fa0aa10fbf6a0d8b80defca9"
     },
     "length": 1199440
+   },
+   "qa/client/2026.12.4-qa.16/NOTICE": {
+    "hashes": {
+     "sha256": "2ee1365f8ae084a263f99c64d5384090a91f60aa635b592aa2a14850ff887a39"
+    },
+    "length": 8118
+   },
+   "qa/client/2026.12.4-qa.16/granthiaai.js": {
+    "hashes": {
+     "sha256": "64f787120b0ecdff95c5f7e863e129a755ef7f522de4b4d4648e6c5e783b8f86"
+    },
+    "length": 812727
+   },
+   "qa/client/2026.12.4-qa.16/openpgp.mjs": {
+    "hashes": {
+     "sha256": "160695307250f9ce035cdf3015dbfe1d9e4d58a6fa0aa10fbf6a0d8b80defca9"
+    },
+    "length": 1199440
    }
   },
-  "version": 5,
+  "version": 6,
   "x-tuf-on-ci-expiry-period": 365,
   "x-tuf-on-ci-signing-period": 60
  }
