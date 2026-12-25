@@ -18613,7 +18613,7 @@ async function acquireRefreshLock(deps) {
 }
 
 // src/version.ts
-var CLIENT_VERSION = true ? "2026.12.4-qa.13" : "0.0.0-dev";
+var CLIENT_VERSION = true ? "2026.12.4-qa.18" : "0.0.0-dev";
 function compareVersions(a, b) {
   const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
@@ -19170,22 +19170,28 @@ async function updateNode(overrides = {}) {
   }
 }
 async function rollbackNode(now, followPlugin = followPluginRuntime) {
-  const pointer = await readPointer();
-  const state = await readUpdateState();
-  const previous = state.previousRuntime;
-  if (!pointer || !previous || previous === pointer.runtime) return { ok: false };
+  const lock = await acquireUpdateLock(now);
+  if (!lock) return { ok: false, busy: true };
   try {
-    await switchRuntime(previous, now);
-  } catch {
-    return { ok: false };
+    const pointer = await readPointer();
+    const state = await readUpdateState();
+    const previous = state.previousRuntime;
+    if (!pointer || !previous || previous === pointer.runtime) return { ok: false };
+    try {
+      await switchRuntime(previous, now);
+    } catch {
+      return { ok: false };
+    }
+    const after = await readUpdateState();
+    const from = pointer.runtime.replace(/^node-v/, "");
+    if (!after.held.includes(from)) after.held.push(from);
+    delete after.previousRuntime;
+    await writeUpdateState(after);
+    await followPlugin();
+    return { ok: true, from, to: previous.replace(/^node-v/, "") };
+  } finally {
+    await lock.release();
   }
-  const after = await readUpdateState();
-  const from = pointer.runtime.replace(/^node-v/, "");
-  if (!after.held.includes(from)) after.held.push(from);
-  delete after.previousRuntime;
-  await writeUpdateState(after);
-  await followPlugin();
-  return { ok: true, from, to: previous.replace(/^node-v/, "") };
 }
 function shouldCheckInBackground(state, now, opts) {
   if (opts.env.GRANTHIAAI_NO_AUTO_UPDATE === "1" || opts.autoUpdateConfig === false) return false;
@@ -19592,6 +19598,7 @@ async function tenantInternalKnown() {
   if (learned !== void 0) return learned;
   return relearnTenantInternal().catch(() => void 0);
 }
+var UPDATE_RUNNING = "Another Granthia update is already running on this machine.";
 var WAITING_FOR_SIGN_IN = "Sign in first: the qa channel is followed once Granthia confirms your organisation may use it.";
 async function runUpdates(channel) {
   const client = await updateClient({ channel });
@@ -19628,7 +19635,7 @@ async function updateCommand(args) {
     if (res2.ok) {
       console.log(`Switched Node back to v${res2.to}. v${res2.from} will not be installed again on this machine.`);
     } else {
-      console.log("No previous Node runtime to switch back to.");
+      console.log(res2.busy ? UPDATE_RUNNING : "No previous Node runtime to switch back to.");
       process.exitCode = 1;
     }
     return;
@@ -19665,7 +19672,7 @@ async function updateCommand(args) {
   const pointer = await readPointer();
   switch (client.status) {
     case "busy":
-      console.log("Another Granthia update is already running on this machine.");
+      console.log(UPDATE_RUNNING);
       process.exitCode = 1;
       return;
     case "up-to-date":
@@ -19700,7 +19707,7 @@ function printNodeResult(res) {
       process.exitCode = 1;
       return;
     case "busy":
-      console.log("Another Granthia update is already running on this machine.");
+      console.log(UPDATE_RUNNING);
       process.exitCode = 1;
       return;
   }
@@ -21079,8 +21086,14 @@ function removeRegion(text, at) {
 }
 
 // src/rules/repo-view.ts
+import { isUtf8 } from "buffer";
 import { lstat as lstat2, readFile as readFile15, realpath as realpath2 } from "fs/promises";
 import { join as join15 } from "path";
+async function agentsIsUtf8(root) {
+  const full = join15(root, "AGENTS.md");
+  if (!(await lstat2(full).catch(() => null))?.isFile()) return true;
+  return isUtf8(await readFile15(full));
+}
 function workingTreeView(root) {
   return {
     async read(path) {
@@ -21255,6 +21268,12 @@ var RefusedPath = class extends Error {
   source;
   path;
 };
+var NotUtf8 = class extends Error {
+  constructor() {
+    super("AGENTS.md is not saved as UTF-8");
+    this.name = "NotUtf8";
+  }
+};
 var MARKED_SHA = /^<!-- granthiaai:org-rules r\d+ agents-f\d+ sha256:([0-9a-f]{64}) BEGIN /;
 function selfConsistent(block) {
   const lines2 = block.replace(/\n$/, "").split("\n");
@@ -21351,6 +21370,7 @@ async function applyBundle(input2) {
       const text = await view.read(f.path);
       const found = text === null ? null : locate(text);
       if (found && rulesSha256(found.block) === f.sha256) continue;
+      if (!await agentsIsUtf8(root)) throw new NotUtf8();
       const after = found && text !== null ? replaceRegion(text, found, f.content) : insertRegion(text, f.content);
       ops.push({ path: f.path, before: text, after, ...found && handEdited(found.block, f.path) ? { copy: found.block } : {} });
       continue;
@@ -21407,6 +21427,14 @@ async function applyBundle(input2) {
   }
   return result;
 }
+function restoredAgents(text, atHead) {
+  const headRegion = atHead === null ? null : findRegion(atHead, null);
+  const here = text === null ? null : findRegion(text, null);
+  if (text === null || !here) return headRegion ? insertRegion(text, headRegion.block) : text;
+  if (here.block === headRegion?.block) return text;
+  const restored = headRegion ? replaceRegion(text, here, headRegion.block) : removeRegion(text, here);
+  return restored.replace(/^\uFEFF/, "").trim() === "" && atHead === null ? null : restored;
+}
 async function restoreToHead(root, gitDir2, now, disk, head) {
   const paths = [...new Set([...disk?.files ?? [], ...head?.files ?? []].map((e) => e.path))];
   for (const p of paths) await checkPath(root, "lock", p);
@@ -21415,6 +21443,10 @@ async function restoreToHead(root, gitDir2, now, disk, head) {
     [...disk?.files ?? [], ...head?.files ?? []].filter((e) => e.path === path && !("skipped" in e)).map((e) => e.sha256)
   );
   const view = workingTreeView(root);
+  if (paths.includes("AGENTS.md") && !await agentsIsUtf8(root)) {
+    const text = await view.read("AGENTS.md");
+    if (restoredAgents(text, await headFile(root, "AGENTS.md")) !== text) throw new NotUtf8();
+  }
   const changed = [];
   const reverted = [];
   const put = async (path, before, text, copy) => {
@@ -21443,15 +21475,10 @@ async function restoreToHead(root, gitDir2, now, disk, head) {
     }
     if (await view.isAgentsLinkToClaude()) continue;
     const text = await view.read(path);
-    const headRegion = atHead === null ? null : findRegion(atHead, null);
+    const headBlock = atHead === null ? void 0 : findRegion(atHead, null)?.block;
     const here = text === null ? null : findRegion(text, null);
-    if (text === null || !here) {
-      if (headRegion) await put(path, text, insertRegion(text, headRegion.block));
-      continue;
-    }
-    const restored = headRegion ? replaceRegion(text, here, headRegion.block) : removeRegion(text, here);
-    const edited = here.block !== headRegion?.block && !known(path).has(rulesSha256(here.block)) && !selfConsistent(here.block);
-    await put(path, text, restored.replace(/^\uFEFF/, "").trim() === "" && atHead === null ? null : restored, edited ? here.block : void 0);
+    const edited = here && here.block !== headBlock && !known(path).has(rulesSha256(here.block)) && !selfConsistent(here.block);
+    await put(path, text, restoredAgents(text, atHead), edited ? here.block : void 0);
   }
   const lockNow = await readOrNull(join17(root, LOCK_PATH));
   await put(LOCK_PATH, lockNow, await headFile(root, LOCK_PATH));
@@ -21558,6 +21585,7 @@ async function syncRepo(input2, deps) {
           try {
             restored = await restoreToHead(root, dir, deps.now(), previous, head);
           } catch (err) {
+            if (err instanceof NotUtf8) return { kind: "not_utf8" };
             if (!(err instanceof RefusedPath)) throw err;
             return { kind: "refused", source: err.source, path: err.path };
           }
@@ -21585,6 +21613,7 @@ async function syncRepo(input2, deps) {
         ...deps.beforeRename ? { beforeRename: deps.beforeRename } : {}
       });
     } catch (err) {
+      if (err instanceof NotUtf8) return { kind: "not_utf8" };
       if (!(err instanceof RefusedPath)) throw err;
       return { kind: "refused", source: err.source, path: err.path };
     }
@@ -21655,13 +21684,16 @@ async function rulesNotice(input2) {
   const writing = async () => syncLockHeld(dir, Date.now());
   const quiet = await writing();
   const findings = quiet ? [] : await localFindings(workingTreeView(root), lock);
+  const blocked = outcome?.kind === "not_utf8" && !await agentsIsUtf8(root);
   for (const f of findings) {
+    if (blocked && "path" in f && f.path === "AGENTS.md") continue;
     if (f.state === "missing") lines2.push(`Org rules: ${f.path} is missing. It is restored at the next sync.`);
     if (f.state === "modified") lines2.push(`Org rules: ${f.path} was edited. It is restored at the next sync.`);
   }
   if (unshown && outcome?.kind === "skipped" && outcome.reason !== null) {
     lines2.push(`Org rules not updated: ${outcome.reason}. They update at the next session.`);
   }
+  if (blocked) lines2.push("Org rules not updated: AGENTS.md is not saved as UTF-8. Save it as UTF-8 to receive updates.");
   const headText = await headFile(root, LOCK_PATH);
   const head = headText === null ? null : parseLock(headText);
   if (!quiet && lock.rules_version > (head?.rules_version ?? 0)) {
@@ -21706,6 +21738,8 @@ function toSessionOutcome(out) {
       return { kind: "deferred", version: out.version, branch: out.branch, reverted: out.reverted ?? [] };
     case "refused":
       return { kind: "skipped", reason: null };
+    case "not_utf8":
+      return { kind: "not_utf8" };
     case "partial":
       return { kind: "skipped", reason: `${out.path} changed while updating` };
     case "applied":
@@ -21742,9 +21776,10 @@ async function run(cwd, deps) {
     );
     if (out.kind === "busy") return;
     if (out.kind === "refused") await appendLog(`org rules: refused ${out.source} path ${out.path}`);
-    const outcome = toSessionOutcome(out);
+    let outcome = toSessionOutcome(out);
+    if ((out.kind === "guarded" || out.kind === "failed") && entry.outcome?.kind === "not_utf8" && !await agentsIsUtf8(root)) outcome = entry.outcome;
     const enabled = out.kind === "paused" ? false : out.kind === "failed" ? entry.enabled : true;
-    const refreshed_at = outcome.kind === "skipped" ? entry.refreshed_at : now;
+    const refreshed_at = outcome.kind === "skipped" || outcome.kind === "not_utf8" ? entry.refreshed_at : now;
     const fresh = outcome.kind === "reverted" || outcome.kind === "deferred" && (outcome.reverted?.length ?? 0) > 0;
     entry = { ...entry, enabled, refreshed_at, outcome, shown: fresh || !same(entry.outcome, outcome) ? false : entry.shown };
     await writeTreeEntry(entry);
@@ -21766,6 +21801,7 @@ async function rulesSessionSync(input2, deps) {
 var NOT_WRITTEN = "Nothing was written.";
 var fail = (...lines2) => ({ lines: lines2, exit: 1 });
 var ok = (...lines2) => ({ lines: lines2, exit: 0 });
+var AGENTS_NOT_UTF8 = "Stopped: AGENTS.md is not saved as UTF-8, and changing it would damage its text. Save it as UTF-8, then try again.";
 var NOT_A_REPO = fail("Not a git repository. Run this inside a repository.");
 var NOT_SET_UP = fail("Org rules are not set up in this repo. Run granthiaai rules init.");
 var MANAGED_NO_LOCK = fail(
@@ -21823,6 +21859,8 @@ async function run2(r, deps) {
       const source = out.source === "bundle" ? "the bundle" : "the lock file";
       return fail(`Refused: ${source} names a path outside the allowed locations (${out.path}). ${NOT_WRITTEN}`);
     }
+    case "not_utf8":
+      return fail(AGENTS_NOT_UTF8, NOT_WRITTEN);
     case "partial":
       return fail(
         ...revertLines(out.reverted),
@@ -21974,6 +22012,11 @@ async function findByShape(root) {
   }
   return found;
 }
+async function regionNotUtf8(root) {
+  if (await agentsIsUtf8(root)) return false;
+  const bytes = await readFile20(join21(root, "AGENTS.md"));
+  return findRegion(bytes.toString("utf-8"), null) !== null || bytes.includes(0) && bytes.toString("latin1").replaceAll("\0", "").includes(MARKER);
+}
 async function removeAll(root, paths, lock) {
   const changed = [];
   for (const path of paths) {
@@ -22023,10 +22066,12 @@ async function rulesRemove(args, deps) {
         return fail(`Refused: the lock file names a path outside the allowed locations (${path}). Nothing was removed.`);
       }
     }
+    if (paths.includes("AGENTS.md") && await regionNotUtf8(root)) return fail(AGENTS_NOT_UTF8, "Nothing was removed.");
     return ok(...REMOVED(await removeAll(root, paths, lock)));
   }
   const found = await findByShape(root);
   if (found.length === 0 && !present) return ok("No org rules content found in this repo. Nothing to remove.");
+  if (found.includes("AGENTS.md") && await regionNotUtf8(root)) return fail(AGENTS_NOT_UTF8, "Nothing was removed.");
   const list = ["No lock file; found this Granthia-managed content:", ...[...found, ...present ? [LOCK_PATH] : []].map((p) => `  ${p}`)];
   if (!args.yes) {
     if (!deps.interactive) return fail(...list, "Run granthiaai rules remove --yes to remove it. Nothing was removed.");
@@ -22211,8 +22256,18 @@ async function main() {
       }
       return;
     }
-    default:
+    case void 0:
+    case "help":
+    case "--help":
+    case "-h":
       console.log(USAGE);
+      return;
+    // Fails, so a script or CI job that needs a command from a newer client does not pass by
+    // printing the usage. 1, not 2: Claude Code reads a hook's 2 as "block".
+    default:
+      console.error(`Unknown command "${command}".`);
+      console.error(USAGE);
+      process.exitCode = 1;
       return;
   }
 }
