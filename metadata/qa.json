@@ -2,37 +2,19 @@
  "signatures": [
   {
    "keyid": "17ad631f9a07861f9a5c34777e498da052b51cf7a4fd1689b4989ade3ebb7d74",
-   "sig": "3066023100c9d4029c71d89d5c57edb6a74b97eaebb8830075163b8cbbc1b6b7e73220b902f01a4cc2af7cd6595a9bba250528e037023100e6fa0427c56260c32d314595b51631893afbf7800b32cd206e744c4a335f34a9be65be8bde089383e2de8d506c2b9113"
+   "sig": ""
   }
  ],
  "signed": {
   "_type": "targets",
-  "expires": "2027-12-25T14:24:27Z",
+  "expires": "2027-12-25T17:33:25Z",
   "spec_version": "1.0.31",
   "targets": {
    "qa/channel.json": {
     "hashes": {
-     "sha256": "3a8eae99eb6dac985b2b6bfd2f9f3d13cd6bc3d99f6efac92d84a49e47cf823e"
+     "sha256": "98285b69777d3ad3b0e908924ee0ab52047ce8269558781d9759cd1fa943c202"
     },
     "length": 45
-   },
-   "qa/client/2026.12.4-qa.21/NOTICE": {
-    "hashes": {
-     "sha256": "2ee1365f8ae084a263f99c64d5384090a91f60aa635b592aa2a14850ff887a39"
-    },
-    "length": 8118
-   },
-   "qa/client/2026.12.4-qa.21/granthiaai.js": {
-    "hashes": {
-     "sha256": "d48144fdca0e371513807086269ace439d3a65bfa93788ffa714fc54ef031175"
-    },
-    "length": 813711
-   },
-   "qa/client/2026.12.4-qa.21/openpgp.mjs": {
-    "hashes": {
-     "sha256": "160695307250f9ce035cdf3015dbfe1d9e4d58a6fa0aa10fbf6a0d8b80defca9"
-    },
-    "length": 1199440
    },
    "qa/client/2026.12.4-qa.22/NOTICE": {
     "hashes": {
@@ -105,9 +87,27 @@
      "sha256": "160695307250f9ce035cdf3015dbfe1d9e4d58a6fa0aa10fbf6a0d8b80defca9"
     },
     "length": 1199440
+   },
+   "qa/client/2026.12.4-qa.26/NOTICE": {
+    "hashes": {
+     "sha256": "2ee1365f8ae084a263f99c64d5384090a91f60aa635b592aa2a14850ff887a39"
+    },
+    "length": 8118
+   },
+   "qa/client/2026.12.4-qa.26/granthiaai.js": {
+    "hashes": {
+     "sha256": "e8912ab66ea0268eb3efc405e1711d0a8127b7f326377f56198d8b50d25a0b07"
+    },
+    "length": 818589
+   },
+   "qa/client/2026.12.4-qa.26/openpgp.mjs": {
+    "hashes": {
+     "sha256": "160695307250f9ce035cdf3015dbfe1d9e4d58a6fa0aa10fbf6a0d8b80defca9"
+    },
+    "length": 1199440
    }
   },
-  "version": 15,
+  "version": 16,
   "x-tuf-on-ci-expiry-period": 365,
   "x-tuf-on-ci-signing-period": 60
  }
