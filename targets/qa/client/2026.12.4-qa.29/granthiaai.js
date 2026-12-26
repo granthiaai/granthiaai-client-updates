@@ -5457,8 +5457,10 @@ If it does not open, visit this URL to continue:
     listener.close();
   }
 }
-function callbackPage(message) {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Granthia</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:3rem;color:#171a1f;background:#f8fafc"><p>${message}</p></body></html>`;
+function callbackPage(ok2) {
+  const message = `${ok2 ? "Signed in to Granthia CLI" : "Sign-in failed"}. You can close this tab and return to the terminal.`;
+  const [tint, ink, icon] = ok2 ? ["#ebf8ee", "#18803f", "m9 12 2 2 4-4"] : ["#f8e1e1", "#b4232b", "m15 9-6 6m0-6 6 6"];
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Granthia</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:Figtree,system-ui,sans-serif;color:#17191f;background:#f6f7f9"><main style="max-width:28rem;padding:2rem;text-align:center"><span style="display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:${tint}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="${icon}"/></svg></span><p role="status" style="margin:1rem 0 0;font-size:15px;line-height:1.6">${message}</p></main></body></html>`;
 }
 function defaultLoopbackListener() {
   let resolveCode;
@@ -5477,17 +5479,17 @@ function defaultLoopbackListener() {
     const error2 = reqUrl.searchParams.get("error");
     const code = reqUrl.searchParams.get("code");
     const state = reqUrl.searchParams.get("state");
-    const send = (msg) => {
-      res.writeHead(200, { "Content-Type": "text/html", Connection: "close" }).end(callbackPage(msg));
+    const send = (ok2) => {
+      res.writeHead(200, { "Content-Type": "text/html", Connection: "close" }).end(callbackPage(ok2));
     };
     if (error2) {
-      send("Sign-in failed. You can close this tab and return to the terminal.");
+      send(false);
       rejectCode(new Error(`authorization failed: ${error2}`));
     } else if (!code || state !== expectedState) {
-      send("Sign-in failed. You can close this tab and return to the terminal.");
+      send(false);
       rejectCode(new Error("invalid authorization response (state mismatch)"));
     } else {
-      send("Signed in to Granthia CLI. You can close this tab and return to the terminal.");
+      send(true);
       resolveCode(code);
     }
   });
@@ -18353,14 +18355,23 @@ var orgRulesReposResponse = external_exports.object({
     created_by: external_exports.string(),
     created_by_email: external_exports.string(),
     // How many rows this creator created across the whole organisation (the forget-all dialog).
-    created_by_total: external_exports.number().int()
+    created_by_total: external_exports.number().int(),
+    // The project that holds this repository's conversations, if it has any.
+    project_id: external_exports.string().nullable().optional()
   })),
   page: external_exports.number().int().positive(),
   // Rows in this list, which `attention=true` narrows; `total_all` is every reported repository.
   total: external_exports.number().int(),
   // Both cover every page. Optional for the same rollout reason as the draft's revision.
   total_all: external_exports.number().int().optional(),
-  needs_attention: external_exports.number().int().optional()
+  needs_attention: external_exports.number().int().optional(),
+  // Every reported repository, each counted once under the most serious thing it reported.
+  by_state: external_exports.object({
+    up_to_date: external_exports.number().int(),
+    behind: external_exports.number().int(),
+    needs_fix: external_exports.number().int(),
+    paused: external_exports.number().int()
+  }).optional()
 });
 var orgRulesForgetAllResponse = external_exports.object({ deleted: external_exports.number().int() });
 
@@ -18759,7 +18770,7 @@ async function acquireRefreshLock(deps) {
 }
 
 // src/version.ts
-var CLIENT_VERSION = true ? "2026.12.4-qa.24" : "0.0.0-dev";
+var CLIENT_VERSION = true ? "2026.12.4-qa.29" : "0.0.0-dev";
 function compareVersions(a, b) {
   const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
