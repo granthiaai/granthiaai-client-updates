@@ -3279,7 +3279,7 @@ var require_common = __commonJS({
         debug.namespace = namespace;
         debug.useColors = createDebug.useColors();
         debug.color = createDebug.selectColor(namespace);
-        debug.extend = extend2;
+        debug.extend = extend3;
         debug.destroy = createDebug.destroy;
         Object.defineProperty(debug, "enabled", {
           enumerable: true,
@@ -3303,7 +3303,7 @@ var require_common = __commonJS({
         }
         return debug;
       }
-      function extend2(namespace, delimiter) {
+      function extend3(namespace, delimiter) {
         const newDebug = createDebug(this.namespace + (typeof delimiter === "undefined" ? ":" : delimiter) + namespace);
         newDebug.log = this.log;
         return newDebug;
@@ -17998,29 +17998,160 @@ var INGEST_BODY_LIMIT_BYTES = 8 * 1024 * 1024;
 
 // ../shared/dist/redaction.js
 var REDACTED = "[REDACTED_SECRET]";
+var START = String.raw`(?:(?<!\w)|(?<=\\[nrt]|(?:\x1b|\\u001b)\[[\d;]{0,10}m|%[0-9A-Fa-f]{2}))`;
+var WORD = /[A-Za-z0-9]/;
+var TOKEN = /[\w-]/;
+var BASE64 = /[A-Za-z0-9+/=]/;
+var BEARER = /[\w.~+/=-]/;
+function extend2(text, from, kind) {
+  let end = from;
+  while (end < text.length && kind.test(text[end]))
+    end++;
+  return end;
+}
 var RULES = [
-  {
-    name: "pem-private-key",
-    pattern: /-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----/g
-  },
-  { name: "aws-access-key-id", pattern: /\bAKIA[0-9A-Z]{16}\b/g },
-  { name: "github-token", pattern: /\bgh[posru]_[A-Za-z0-9]{36,}\b/g },
-  { name: "slack-token", pattern: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g },
-  { name: "google-api-key", pattern: /\bAIza[0-9A-Za-z_-]{35}\b/g },
-  { name: "openai-anthropic-key", pattern: /\bsk-[A-Za-z0-9_-]{20,}\b/g },
-  { name: "stripe-key", pattern: /\b[rs]k_(?:live|test)_[A-Za-z0-9]{16,}\b/g },
-  {
-    name: "jwt",
-    pattern: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g
-  },
-  { name: "bearer-token", pattern: /\b[Bb]earer\s+[A-Za-z0-9._-]{20,}/g }
-];
-function redactSecrets(text) {
-  let out = text;
-  for (const rule of RULES) {
-    out = out.replace(rule.pattern, REDACTED);
+  { start: /(?:AKIA|ASIA)[0-9A-Z]{16}\b/ },
+  // AWS
+  { start: /gh[posru]_[A-Za-z0-9]{36}/, rest: WORD },
+  // GitHub
+  { start: /github_pat_\w{36}/, rest: /\w/ },
+  // GitHub, fine-grained
+  { start: /glpat-[\w-]{20}/, rest: TOKEN },
+  // GitLab
+  { start: /xox[baprs]-[A-Za-z0-9-]{10}/, rest: /[A-Za-z0-9-]/ },
+  // Slack
+  { start: /AIza[\w-]{35}/ },
+  // Google
+  { start: /sk-[\w-]{20}/, rest: TOKEN },
+  // OpenAI, Anthropic
+  { start: /[rs]k_(?:live|test)_[A-Za-z0-9]{16}/, rest: WORD },
+  // Stripe
+  { start: /whsec_[A-Za-z0-9+/=]{24}/, rest: BASE64 },
+  // webhook signing
+  { start: /[Bb]earer\s{1,200}[\w.-]{20}/, rest: BEARER },
+  { start: /[Bb]earer\s{1,200}[\w.~+/-]{20}/, rest: BEARER, accept: looksRandom }
+].map((rule) => ({ ...rule, start: new RegExp(START + `(?:${rule.start.source})`, "g") }));
+function looksMixed(text) {
+  return /[a-z]/.test(text) && /[A-Z]/.test(text) && /\d/.test(text);
+}
+function looksRandom(credential) {
+  if (credential.endsWith("="))
+    return true;
+  return credential.slice(0, 500).split(/[/.+~\s=-]/).some((part) => part.length >= 8 && looksMixed(part) && /\d\D*\d/.test(part));
+}
+function redactRule(text, { start, rest, accept }) {
+  let out = "";
+  let from = 0;
+  start.lastIndex = 0;
+  for (let m = start.exec(text); m; m = start.exec(text)) {
+    const end = rest ? extend2(text, start.lastIndex, rest) : start.lastIndex;
+    start.lastIndex = end;
+    if (accept && !accept(text.slice(m.index, end)))
+      continue;
+    out += text.slice(from, m.index) + REDACTED;
+    from = end;
   }
-  return out;
+  return out + text.slice(from);
+}
+var JWT_START = new RegExp(START, "y");
+function redactJwts(text) {
+  let out = "";
+  let from = 0;
+  for (let at = text.indexOf("eyJ"); at !== -1; ) {
+    JWT_START.lastIndex = at;
+    let next = at + 3;
+    if (text[at - 1] === "_" || JWT_START.test(text)) {
+      const header = extend2(text, at + 3, TOKEN);
+      const payload = text[header] === "." ? extend2(text, header + 1, TOKEN) : header;
+      const signature = text[payload] === "." ? extend2(text, payload + 1, TOKEN) : payload;
+      next = header;
+      if (header > at + 3 && payload > header + 1 && signature > payload + 1) {
+        out += text.slice(from, at) + REDACTED;
+        from = next = signature;
+      }
+    }
+    at = text.indexOf("eyJ", next);
+  }
+  return out + text.slice(from);
+}
+var KEY_EDGE = /-----(BEGIN|END) (?:[A-Z]{1,20} ){0,3}PRIVATE KEY(?: BLOCK)?-----/g;
+var CLOSE = 3e3;
+var KEY_TEXT = 60;
+var KEY_LINE = 40;
+var HEADERS = 300;
+var BETWEEN_LINES = 40;
+var OTHER_KEY = /-----BEGIN|\b(?:ssh|ecdsa)-/;
+var LAST_LINE = /[ \t\r"',+]{0,6}(?:\n|\\{1,8}[nrt])(?:\s|\\+[nrt]|[>|+"',-]|\d{1,6}\t){0,12}[A-Za-z0-9+/]{1,39}(?:={1,2}|(?=["'\\\r\n]|$))/y;
+function keyTexts(text, from, to) {
+  const spans = [];
+  for (let at = from; at < to; ) {
+    const end = Math.min(extend2(text, at, BASE64), to);
+    if (end - at >= KEY_LINE) {
+      const last = spans.at(-1);
+      if (last && at - last.end <= BETWEEN_LINES) {
+        last.end = end;
+        last.chars += end - at;
+      } else
+        spans.push({ start: at, end, chars: end - at });
+    }
+    at = Math.max(end, at + 1);
+  }
+  return spans;
+}
+function isKeyText(text, { start, end }) {
+  const sample = text.slice(start, Math.min(end, start + 500));
+  return looksMixed(sample) && (sample.split("/").length - 1) * 12 < sample.length;
+}
+function mayHoldKey(text, from, to, spans) {
+  const body = text.slice(from, to);
+  if (body.includes(REDACTED))
+    return false;
+  if (body.length <= CLOSE)
+    return true;
+  const keyText = spans.filter((span) => text[span.end - 1] !== "=" && isKeyText(text, span));
+  if (keyText.reduce((sum, span) => sum + span.chars, 0) >= KEY_TEXT * 2)
+    return true;
+  return spans.length === 0 && [/[A-Z]/g, /[a-z]/g].every((letters) => (body.match(letters) ?? []).length * 7 >= body.length);
+}
+function keySpans(text, begin, end) {
+  const from = begin ? begin.index + begin[0].length : 0;
+  const to = end ? end.index : text.length;
+  const opens = begin?.[1] === "BEGIN";
+  const closes = end?.[1] === "END";
+  if (!opens && !closes)
+    return [];
+  const spans = keyTexts(text, from, to);
+  if (opens && closes && mayHoldKey(text, from, to, spans))
+    return [[begin.index, to + end[0].length]];
+  const found = [];
+  const isCutKey = (span) => span.chars >= KEY_TEXT && isKeyText(text, span);
+  const first = spans[0];
+  if (opens && first && first.start - from <= HEADERS && isCutKey(first) && !OTHER_KEY.test(text.slice(from, first.start))) {
+    LAST_LINE.lastIndex = first.end;
+    found.push([begin.index, LAST_LINE.test(text) ? LAST_LINE.lastIndex : first.end]);
+  }
+  const last = spans.at(-1);
+  if (closes && last && !(last === first && found.length) && to - last.end <= BETWEEN_LINES && isCutKey(last)) {
+    found.push([last.start, to + end[0].length]);
+  }
+  return found;
+}
+function redactPrivateKeys(text) {
+  const edges = [...text.matchAll(KEY_EDGE)];
+  if (edges.length === 0)
+    return text;
+  let out = "";
+  let from = 0;
+  for (let i = 0; i <= edges.length; i++) {
+    for (const [start, end] of keySpans(text, edges[i - 1], edges[i])) {
+      out += text.slice(from, start) + REDACTED;
+      from = end;
+    }
+  }
+  return out + text.slice(from);
+}
+function redactSecrets(text) {
+  return RULES.reduce(redactRule, redactJwts(redactPrivateKeys(text)));
 }
 
 // ../shared/dist/repo-url.js
@@ -18222,14 +18353,23 @@ var orgRulesReposResponse = external_exports.object({
     created_by: external_exports.string(),
     created_by_email: external_exports.string(),
     // How many rows this creator created across the whole organisation (the forget-all dialog).
-    created_by_total: external_exports.number().int()
+    created_by_total: external_exports.number().int(),
+    // The project that holds this repository's conversations, if it has any.
+    project_id: external_exports.string().nullable().optional()
   })),
   page: external_exports.number().int().positive(),
   // Rows in this list, which `attention=true` narrows; `total_all` is every reported repository.
   total: external_exports.number().int(),
   // Both cover every page. Optional for the same rollout reason as the draft's revision.
   total_all: external_exports.number().int().optional(),
-  needs_attention: external_exports.number().int().optional()
+  needs_attention: external_exports.number().int().optional(),
+  // Every reported repository, each counted once under the most serious thing it reported.
+  by_state: external_exports.object({
+    up_to_date: external_exports.number().int(),
+    behind: external_exports.number().int(),
+    needs_fix: external_exports.number().int(),
+    paused: external_exports.number().int()
+  }).optional()
 });
 var orgRulesForgetAllResponse = external_exports.object({ deleted: external_exports.number().int() });
 
@@ -18628,7 +18768,7 @@ async function acquireRefreshLock(deps) {
 }
 
 // src/version.ts
-var CLIENT_VERSION = true ? "2026.12.4-qa.23" : "0.0.0-dev";
+var CLIENT_VERSION = true ? "2026.12.4-qa.28" : "0.0.0-dev";
 function compareVersions(a, b) {
   const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
@@ -19323,8 +19463,8 @@ function chunkTurns(turns, startIndex = 0) {
     if (pendingUser === null) return;
     const assistant = assistantParts.join("\n");
     if (assistant.trim().length >= MIN_ASSISTANT_CONTENT_LENGTH) {
-      for (const userWindow of windowText(pendingUser, USER_WINDOW_SIZE)) {
-        for (const window2 of windowText(assistant)) {
+      for (const userWindow of windowText(redactSecrets(pendingUser), USER_WINDOW_SIZE)) {
+        for (const window2 of windowText(redactSecrets(assistant))) {
           chunks.push({
             turn_index: chunkIndex,
             user_content: userWindow,
@@ -19483,12 +19623,20 @@ function withAnsweredPrompt(delta, before) {
   }
   return delta;
 }
-function redactChunks(chunks) {
-  return chunks.map((c) => ({
-    ...c,
-    user_content: redactSecrets(c.user_content),
-    assistant_content: redactSecrets(c.assistant_content)
-  }));
+function redactLine(line) {
+  let clean;
+  try {
+    clean = JSON.stringify(JSON.parse(line, (_, value) => typeof value === "string" ? redactSecrets(value) : value));
+  } catch {
+    return redactSecrets(line);
+  }
+  const whole = redactSecrets(clean);
+  try {
+    JSON.parse(whole);
+    return whole;
+  } catch {
+    return clean;
+  }
 }
 async function syncSession(params) {
   const { sessionPath, repoUrl: repoUrl2, hostname: hostname5, engineUrl, auth, deps } = params;
@@ -19537,12 +19685,11 @@ async function syncSession(params) {
     await settleCursor(nextTurnIndex);
     return { result: { kind: "nothing" }, credentials };
   }
-  await writeFile8(pending, delta.map(redactSecrets).join("\n"));
-  if (lines2 !== delta) await writeFile8(promptFile, redactSecrets(lines2[0]));
+  await writeFile8(pending, delta.map(redactLine).join("\n"));
+  if (lines2 !== delta) await writeFile8(promptFile, redactLine(lines2[0]));
   else await rm8(promptFile, { force: true });
   const meta3 = { repo_url: repoUrl2, hostname: hostname5, session_id: sessionId };
-  const redacted = redactChunks(chunks);
-  const send = (accessToken) => postIngest(engineUrl, accessToken, meta3, redacted, { fetch: deps.fetch, timeoutMs: deps.timeoutMs });
+  const send = (accessToken) => postIngest(engineUrl, accessToken, meta3, chunks, { fetch: deps.fetch, timeoutMs: deps.timeoutMs });
   let outcome = await send(credentials.access_token);
   if (outcome.kind === "unauthorized") {
     const refreshed = await refreshUnderLock(auth, credentials, deps);
@@ -19905,7 +20052,7 @@ function formatBytes(bytes) {
 import { appendFile, mkdir as mkdir10, rename as rename7, rm as rm10, stat as stat4 } from "fs/promises";
 var NOT_LOGGED_IN_LOG = "Not logged in. Run `/granthiaai-client:login` in Claude Code to authorize background sync.";
 var SESSION_EXPIRED_LOG = "Session expired. Run `/granthiaai-client:login` in Claude Code again to resume background sync.";
-var BEARER = /\b[Bb]earer\s+[A-Za-z0-9._-]+/g;
+var BEARER2 = /\b[Bb]earer\s+[A-Za-z0-9._-]+/g;
 async function fileSize(path) {
   try {
     return (await stat4(path)).size;
@@ -19947,7 +20094,7 @@ async function maintain(cfg, now) {
 async function appendLog(line, now = /* @__PURE__ */ new Date()) {
   try {
     await mkdir10(granthiaaiDir(), { recursive: true });
-    const safe = line.replace(BEARER, "Bearer [REDACTED]");
+    const safe = line.replace(BEARER2, "Bearer [REDACTED]");
     const stamped = `${now.toISOString()} ${safe}`;
     await appendFile(syncLogPath(), stamped.endsWith("\n") ? stamped : `${stamped}
 `);
