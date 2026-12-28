@@ -5457,8 +5457,10 @@ If it does not open, visit this URL to continue:
     listener.close();
   }
 }
-function callbackPage(message) {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Granthia</title></head><body style="font-family:system-ui,sans-serif;text-align:center;padding:3rem;color:#171a1f;background:#f8fafc"><p>${message}</p></body></html>`;
+function callbackPage(ok2) {
+  const message = `${ok2 ? "Signed in to Granthia CLI" : "Sign-in failed"}. You can close this tab and return to the terminal.`;
+  const [tint, ink, icon] = ok2 ? ["#ebf8ee", "#18803f", "m9 12 2 2 4-4"] : ["#f8e1e1", "#b4232b", "m15 9-6 6m0-6 6 6"];
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Granthia</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;font-family:Figtree,system-ui,sans-serif;color:#17191f;background:#f6f7f9"><main style="max-width:28rem;padding:2rem;text-align:center"><span style="display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:${tint}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="${icon}"/></svg></span><p role="status" style="margin:1rem 0 0;font-size:15px;line-height:1.6">${message}</p></main></body></html>`;
 }
 function defaultLoopbackListener() {
   let resolveCode;
@@ -5477,17 +5479,17 @@ function defaultLoopbackListener() {
     const error2 = reqUrl.searchParams.get("error");
     const code = reqUrl.searchParams.get("code");
     const state = reqUrl.searchParams.get("state");
-    const send = (msg) => {
-      res.writeHead(200, { "Content-Type": "text/html", Connection: "close" }).end(callbackPage(msg));
+    const send = (ok2) => {
+      res.writeHead(200, { "Content-Type": "text/html", Connection: "close" }).end(callbackPage(ok2));
     };
     if (error2) {
-      send("Sign-in failed. You can close this tab and return to the terminal.");
+      send(false);
       rejectCode(new Error(`authorization failed: ${error2}`));
     } else if (!code || state !== expectedState) {
-      send("Sign-in failed. You can close this tab and return to the terminal.");
+      send(false);
       rejectCode(new Error("invalid authorization response (state mismatch)"));
     } else {
-      send("Signed in to Granthia CLI. You can close this tab and return to the terminal.");
+      send(true);
       resolveCode(code);
     }
   });
@@ -18353,14 +18355,23 @@ var orgRulesReposResponse = external_exports.object({
     created_by: external_exports.string(),
     created_by_email: external_exports.string(),
     // How many rows this creator created across the whole organisation (the forget-all dialog).
-    created_by_total: external_exports.number().int()
+    created_by_total: external_exports.number().int(),
+    // The project that holds this repository's conversations, if it has any.
+    project_id: external_exports.string().nullable().optional()
   })),
   page: external_exports.number().int().positive(),
   // Rows in this list, which `attention=true` narrows; `total_all` is every reported repository.
   total: external_exports.number().int(),
   // Both cover every page. Optional for the same rollout reason as the draft's revision.
   total_all: external_exports.number().int().optional(),
-  needs_attention: external_exports.number().int().optional()
+  needs_attention: external_exports.number().int().optional(),
+  // Every reported repository, each counted once under the most serious thing it reported.
+  by_state: external_exports.object({
+    up_to_date: external_exports.number().int(),
+    behind: external_exports.number().int(),
+    needs_fix: external_exports.number().int(),
+    paused: external_exports.number().int()
+  }).optional()
 });
 var orgRulesForgetAllResponse = external_exports.object({ deleted: external_exports.number().int() });
 
@@ -18759,7 +18770,7 @@ async function acquireRefreshLock(deps) {
 }
 
 // src/version.ts
-var CLIENT_VERSION = true ? "2026.12.4-qa.26" : "0.0.0-dev";
+var CLIENT_VERSION = true ? "2026.12.4-qa.31" : "0.0.0-dev";
 function compareVersions(a, b) {
   const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
@@ -20878,7 +20889,7 @@ async function authHeaderCommand() {
 }
 
 // src/commands/rules.ts
-import { lstat as lstat4, readdir as readdir9, readFile as readFile20, rmdir, unlink as unlink3, writeFile as writeFile13 } from "fs/promises";
+import { lstat as lstat4, readdir as readdir9, readFile as readFile20, rmdir, unlink as unlink3, writeFile as writeFile14 } from "fs/promises";
 import { join as join21 } from "path";
 import { createInterface } from "readline/promises";
 
@@ -21543,6 +21554,7 @@ async function applyBundle(input2) {
   const result = { changed: [], reverted: [], skippedChanged: null, agentsLinkWarning };
   for (const op of ops) {
     const full = join17(root, op.path);
+    await input2.onWrite?.();
     const tmp = op.after === null ? null : await writeAtomic(full, op.after);
     await input2.beforeRename?.(op.path);
     if (await readOrNull(full) !== op.before) {
@@ -21571,6 +21583,7 @@ async function applyBundle(input2) {
   const lockText = serializeLock(lock);
   const lockFull = join17(root, LOCK_PATH);
   if (await readOrNull(lockFull) !== lockText) {
+    await input2.onWrite?.();
     const tmp = await writeAtomic(lockFull, lockText);
     await rename9(tmp, lockFull).catch(async (err) => {
       await rm13(tmp, { force: true });
@@ -21588,7 +21601,7 @@ function restoredAgents(text, atHead) {
   const restored = headRegion ? replaceRegion(text, here, headRegion.block) : removeRegion(text, here);
   return restored.replace(/^\uFEFF/, "").trim() === "" && atHead === null ? null : restored;
 }
-async function restoreToHead(root, gitDir2, now, disk, head) {
+async function restoreToHead(root, gitDir2, now, disk, head, onWrite) {
   const paths = [...new Set([...disk?.files ?? [], ...head?.files ?? []].map((e) => e.path))];
   for (const p of paths) await checkPath(root, "lock", p);
   if ((await lstat3(join17(root, ".granthiaai")).catch(() => null))?.isSymbolicLink()) throw new RefusedPath("lock", LOCK_PATH);
@@ -21604,8 +21617,9 @@ async function restoreToHead(root, gitDir2, now, disk, head) {
   const reverted = [];
   const put = async (path, before, text, copy) => {
     const full = join17(root, path);
-    const current = await readOrNull(full);
-    if (current === text || current !== before) return;
+    if (await readOrNull(full) === text) return;
+    await onWrite?.();
+    if (await readOrNull(full) !== before) return;
     if (copy !== void 0) reverted.push({ path, copy: await saveCopy({ root, gitDir: gitDir2, now }, path, copy) });
     if (text === null) {
       await unlink2(full);
@@ -21640,10 +21654,12 @@ async function restoreToHead(root, gitDir2, now, disk, head) {
 
 // src/rules/sync-lock.ts
 import { randomBytes as randomBytes3 } from "crypto";
-import { link, mkdir as mkdir14, open as open5, readFile as readFile17, rename as rename10, rm as rm14 } from "fs/promises";
+import { link, mkdir as mkdir14, open as open5, readFile as readFile17, rename as rename10, rm as rm14, writeFile as writeFile12 } from "fs/promises";
 import { hostname as hostname4 } from "os";
 import { join as join18 } from "path";
 var OTHER_HOST_STALE_MS = 2 * 60 * 1e3;
+var WRITE_MARK = "rules-sync.mark";
+var readWriteMark = (gitDir2) => readFile17(join18(gitDir2, "granthiaai", WRITE_MARK), "utf-8").catch(() => null);
 function alive(pid) {
   try {
     process.kill(pid, 0);
@@ -21652,20 +21668,21 @@ function alive(pid) {
     return err.code === "EPERM";
   }
 }
-async function stale(path, now) {
+async function liveHolder(path, now) {
   let h;
   try {
     h = JSON.parse(await readFile17(path, "utf-8"));
   } catch {
-    return true;
+    return null;
   }
-  if (typeof h.pid !== "number" || typeof h.host !== "string" || typeof h.at !== "number") return true;
-  return h.host === hostname4() ? !alive(h.pid) : now - h.at > OTHER_HOST_STALE_MS;
+  if (typeof h.pid !== "number" || typeof h.host !== "string" || typeof h.at !== "number") return null;
+  return (h.host === hostname4() ? alive(h.pid) : now - h.at <= OTHER_HOST_STALE_MS) ? h : null;
 }
-async function syncLockHeld(gitDir2, now) {
-  const path = join18(gitDir2, "granthiaai", "rules-sync.lock");
-  const exists5 = await readFile17(path, "utf-8").then(() => true, () => false);
-  return exists5 && !await stale(path, now);
+var stale = async (path, now) => await liveHolder(path, now) === null;
+async function syncWriting(gitDir2, now) {
+  const holder = await liveHolder(join18(gitDir2, "granthiaai", "rules-sync.lock"), now);
+  if (!holder) return false;
+  return holder.token === void 0 || holder.token === await readWriteMark(gitDir2);
 }
 async function acquireSyncLock(gitDir2, now) {
   const dir = join18(gitDir2, "granthiaai");
@@ -21674,9 +21691,19 @@ async function acquireSyncLock(gitDir2, now) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const fh = await open5(path, "wx");
-      await fh.writeFile(JSON.stringify({ pid: process.pid, host: hostname4(), at: now }));
+      const token = randomBytes3(8).toString("hex");
+      await fh.writeFile(JSON.stringify({ pid: process.pid, host: hostname4(), at: now, token }));
       await fh.close();
-      return { release: () => rm14(path, { force: true }) };
+      let marked = false;
+      return {
+        writing: async () => {
+          if (marked) return;
+          await rm14(join18(dir, WRITE_MARK), { force: true });
+          await writeFile12(join18(dir, WRITE_MARK), token);
+          marked = true;
+        },
+        release: () => rm14(path, { force: true })
+      };
     } catch (err) {
       if (err.code !== "EEXIST") throw err;
       if (attempt > 0 || !await stale(path, now)) return null;
@@ -21715,7 +21742,7 @@ async function syncRepo(input2, deps) {
   const reason = await guardReason(root);
   if (reason) return { kind: "guarded", reason };
   const dir = await gitDir(root);
-  const held = input2.lockHeld ? { release: async () => void 0 } : await acquireSyncLock(dir, deps.now().getTime());
+  const held = input2.lock ?? await acquireSyncLock(dir, deps.now().getTime());
   if (!held) return { kind: "busy" };
   try {
     const latest = await deps.client.bundle(bundleTargets(input2.tools));
@@ -21736,7 +21763,7 @@ async function syncRepo(input2, deps) {
         if (branch) {
           let restored;
           try {
-            restored = await restoreToHead(root, dir, deps.now(), previous, head);
+            restored = await restoreToHead(root, dir, deps.now(), previous, head, held.writing);
           } catch (err) {
             if (err instanceof NotUtf8) return { kind: "not_utf8" };
             if (!(err instanceof RefusedPath)) throw err;
@@ -21763,6 +21790,7 @@ async function syncRepo(input2, deps) {
         tools: input2.tools,
         declined: input2.declined,
         now: deps.now(),
+        onWrite: held.writing,
         ...deps.beforeRename ? { beforeRename: deps.beforeRename } : {}
       });
     } catch (err) {
@@ -21770,10 +21798,10 @@ async function syncRepo(input2, deps) {
       if (!(err instanceof RefusedPath)) throw err;
       return { kind: "refused", source: err.source, path: err.path };
     }
-    if (result.skippedChanged) return { kind: "partial", path: result.skippedChanged, reverted: result.reverted };
+    if (result.skippedChanged) return { kind: "partial", path: result.skippedChanged, changed: result.changed.map((c) => c.path), reverted: result.reverted };
     return { kind: "applied", previous, target, tools: input2.tools, result };
   } finally {
-    await held.release();
+    if (!input2.lock) await held.release();
   }
 }
 
@@ -21783,9 +21811,15 @@ import { join as join20, relative as relative3 } from "path";
 
 // src/rules/session-cache.ts
 import { createHash as createHash5, randomBytes as randomBytes4 } from "crypto";
-import { mkdir as mkdir15, readFile as readFile18, rename as rename11, rm as rm15, writeFile as writeFile12 } from "fs/promises";
+import { mkdir as mkdir15, readFile as readFile18, rename as rename11, rm as rm15, writeFile as writeFile13 } from "fs/promises";
 import { join as join19, resolve } from "path";
+var shownPathFor = (gitDir2) => `${pathFor(gitDir2)}.shown`;
+async function fileState(root, path) {
+  const text = await readFile18(join19(root, path), "utf-8").catch(() => null);
+  return text === null ? "absent" : createHash5("sha256").update(text).digest("hex");
+}
 var pathFor = (gitDir2) => join19(granthiaaiDir(), "rules", `${createHash5("sha256").update(resolve(gitDir2)).digest("hex")}.json`);
+var outcomeKey = (e) => JSON.stringify([e.refreshed_at, e.outcome]);
 function valid(v, gitDir2) {
   const e = v;
   return !!e && e.schema === 1 && e.git_dir === resolve(gitDir2) && typeof e.enabled === "boolean" && typeof e.refreshed_at === "number" && typeof e.shown === "boolean" && (e.outcome === null || typeof e.outcome === "object" && typeof e.outcome.kind === "string");
@@ -21793,19 +21827,26 @@ function valid(v, gitDir2) {
 async function readTreeEntry(gitDir2) {
   try {
     const v = JSON.parse(await readFile18(pathFor(gitDir2), "utf-8"));
-    return valid(v, gitDir2) ? v : null;
+    if (!valid(v, gitDir2)) return null;
+    const shown = await readFile18(shownPathFor(gitDir2), "utf-8").catch(() => null);
+    return { ...v, shown: v.shown || shown === outcomeKey(v) };
   } catch {
     return null;
   }
 }
-async function writeTreeEntry(entry) {
-  const path = pathFor(entry.git_dir);
+async function replaceFile2(path, text) {
   await mkdir15(join19(granthiaaiDir(), "rules"), { recursive: true });
   const tmp = `${path}.${process.pid}.${randomBytes4(4).toString("hex")}`;
-  await writeFile12(tmp, JSON.stringify({ ...entry, git_dir: resolve(entry.git_dir) }), { mode: 384 });
+  await writeFile13(tmp, text, { mode: 384 });
   await rename11(tmp, path);
 }
-var deleteTreeEntry = (gitDir2) => rm15(pathFor(gitDir2), { force: true });
+var writeTreeEntry = (entry) => replaceFile2(pathFor(entry.git_dir), JSON.stringify({ ...entry, git_dir: resolve(entry.git_dir) }));
+var markShown = (entry) => replaceFile2(shownPathFor(entry.git_dir), outcomeKey(entry));
+var clearShown = (gitDir2) => rm15(shownPathFor(gitDir2), { force: true });
+async function deleteTreeEntry(gitDir2) {
+  await rm15(pathFor(gitDir2), { force: true });
+  await clearShown(gitDir2);
+}
 
 // src/commands/rules-notice.ts
 var readOrNull2 = (p) => readFile19(p, "utf-8").catch(() => null);
@@ -21819,10 +21860,13 @@ async function changedFromHead(root, disk, head) {
 async function rulesNotice(input2) {
   const root = await repoRoot(input2.cwd);
   if (!root) return null;
+  const dir = await gitDir(root);
+  const writing = async () => syncWriting(dir, Date.now());
+  const mark = await readWriteMark(dir);
+  const quiet = await writing();
   const diskText = await workingTreeView(root).read(LOCK_PATH);
   const lock = diskText === null ? null : parseLock(diskText);
   if (!lock) return null;
-  const dir = await gitDir(root);
   const entry = await readTreeEntry(dir);
   if (entry && !entry.enabled) return null;
   const outcome = entry?.outcome ?? null;
@@ -21834,12 +21878,11 @@ async function rulesNotice(input2) {
       `Org rules: reverted a hand edit in ${revertedFiles.join(", ")} (copy in ${relative3(root, dir)}/granthiaai/reverted/). Rules change in the Granthia dashboard.`
     );
   }
-  const writing = async () => syncLockHeld(dir, Date.now());
-  const quiet = await writing();
   const findings = quiet ? [] : await localFindings(workingTreeView(root), lock);
   const blocked = outcome?.kind === "not_utf8" && !await agentsIsUtf8(root);
   for (const f of findings) {
     if (blocked && "path" in f && f.path === "AGENTS.md") continue;
+    if ("path" in f && entry?.part_way?.[f.path] === await fileState(root, f.path)) continue;
     if (f.state === "missing") lines2.push(`Org rules: ${f.path} is missing. It is restored at the next sync.`);
     if (f.state === "modified") lines2.push(`Org rules: ${f.path} was edited. It is restored at the next sync.`);
   }
@@ -21862,11 +21905,9 @@ async function rulesNotice(input2) {
   }
   if (unshown && (revertedFiles.length > 0 || outcome?.kind === "skipped")) {
     await input2.beforeMark?.();
-    const latest = await writing() ? null : await readTreeEntry(dir);
-    const unchanged = latest !== null && latest.refreshed_at === entry.refreshed_at && JSON.stringify(latest.outcome) === JSON.stringify(entry.outcome);
-    if (unchanged && !input2.expired?.()) await writeTreeEntry({ ...latest, shown: true });
+    if (!input2.expired?.()) await markShown(entry);
   }
-  if (!quiet && await writing()) {
+  if (!quiet && (await writing() || await readWriteMark(dir) !== mark)) {
     const fromDisk = (l) => / is missing\. | was edited\. |^Org rules updated to /.test(l);
     return finish(lines2.filter((l) => !fromDisk(l)));
   }
@@ -21924,7 +21965,7 @@ async function run(cwd, deps) {
     if (before && now - before.refreshed_at < SESSION_SYNC_INTERVAL_MS) return;
     entry = before ?? { schema: 1, git_dir: dir, enabled: true, refreshed_at: 0, outcome: null, shown: false };
     const out = await syncRepo(
-      { root, previous, tools: previous.tools, declined: previous.declined, mode: "session", lockHeld: true },
+      { root, previous, tools: previous.tools, declined: previous.declined, mode: "session", lock: held },
       deps
     );
     if (out.kind === "busy") return;
@@ -21934,7 +21975,13 @@ async function run(cwd, deps) {
     const enabled = out.kind === "paused" ? false : out.kind === "failed" ? entry.enabled : true;
     const refreshed_at = outcome.kind === "skipped" || outcome.kind === "not_utf8" ? entry.refreshed_at : now;
     const fresh = outcome.kind === "reverted" || outcome.kind === "deferred" && (outcome.reverted?.length ?? 0) > 0;
-    entry = { ...entry, enabled, refreshed_at, outcome, shown: fresh || !same(entry.outcome, outcome) ? false : entry.shown };
+    const news = fresh || !same(entry.outcome, outcome);
+    entry = { ...entry, enabled, refreshed_at, outcome, ...news ? { shown: false } : {} };
+    if (out.kind === "partial") {
+      entry.part_way = { ...entry.part_way };
+      for (const p of out.changed) entry.part_way[p] = await fileState(root, p);
+    } else if (out.kind === "applied" || out.kind === "deferred") delete entry.part_way;
+    if (news) await clearShown(dir);
     await writeTreeEntry(entry);
   } finally {
     await held.release();
@@ -22185,7 +22232,7 @@ async function removeAll(root, paths, lock) {
         await unlink3(full);
         changed.push(`  ${path} (removed)`);
       } else {
-        await writeFile13(full, rest);
+        await writeFile14(full, rest);
         changed.push(`  ${path}`);
       }
       continue;
