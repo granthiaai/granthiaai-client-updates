@@ -2,37 +2,19 @@
  "signatures": [
   {
    "keyid": "17ad631f9a07861f9a5c34777e498da052b51cf7a4fd1689b4989ade3ebb7d74",
-   "sig": "3065023009f32489ffebdcfeecf5f05ea961ae5e77e411db8235e20480f7cad6e78cafb424ed52dcc85ad5fbf9f8db4c34bd923b023100bd285afe3b63791efff8fbcf51d1e9aadd079afaa6d07537a9ca0cbd9e0ee4d2ce6ab7b9c7d05ddb857ce7c1dff8994a"
+   "sig": "30650230688e02c45d185a08a80c1130b330c783da8b1eefe162c0f6fc93dee3f8789fbd025ad3086b55fc6488b5bbda92f88698023100c438bd048ae1f8d4e990324c3a1c0a34e7b0d1fdee48c0b915fe0acf161ebd8344e89bcc0c255f867c0f2cc9ac0059e7"
   }
  ],
  "signed": {
   "_type": "targets",
-  "expires": "2027-12-26T09:36:32Z",
+  "expires": "2027-12-28T10:51:33Z",
   "spec_version": "1.0.31",
   "targets": {
    "qa/channel.json": {
     "hashes": {
-     "sha256": "d8dab36b60cdd1c2d6078bf2486f63e1ebf4d8c09d758ad9529af00e0069c4f3"
+     "sha256": "9554f51983a1853ddcf13e604cddc40457444c0f7451cf66f85c38f30ca393b8"
     },
     "length": 45
-   },
-   "qa/client/2026.12.4-qa.25/NOTICE": {
-    "hashes": {
-     "sha256": "2ee1365f8ae084a263f99c64d5384090a91f60aa635b592aa2a14850ff887a39"
-    },
-    "length": 8118
-   },
-   "qa/client/2026.12.4-qa.25/granthiaai.js": {
-    "hashes": {
-     "sha256": "1ebe0f6de75fe0e491a321e229c8971c0a35f2c0da63f5e3d6224ee10bcaa1ad"
-    },
-    "length": 818589
-   },
-   "qa/client/2026.12.4-qa.25/openpgp.mjs": {
-    "hashes": {
-     "sha256": "160695307250f9ce035cdf3015dbfe1d9e4d58a6fa0aa10fbf6a0d8b80defca9"
-    },
-    "length": 1199440
    },
    "qa/client/2026.12.4-qa.26/NOTICE": {
     "hashes": {
@@ -105,9 +87,27 @@
      "sha256": "160695307250f9ce035cdf3015dbfe1d9e4d58a6fa0aa10fbf6a0d8b80defca9"
     },
     "length": 1199440
+   },
+   "qa/client/2026.12.4-qa.30/NOTICE": {
+    "hashes": {
+     "sha256": "2ee1365f8ae084a263f99c64d5384090a91f60aa635b592aa2a14850ff887a39"
+    },
+    "length": 8118
+   },
+   "qa/client/2026.12.4-qa.30/granthiaai.js": {
+    "hashes": {
+     "sha256": "7c3895c6206db5f6bf6fccf8217a625f74c7c4c724090fc98e66c56df0930635"
+    },
+    "length": 821461
+   },
+   "qa/client/2026.12.4-qa.30/openpgp.mjs": {
+    "hashes": {
+     "sha256": "160695307250f9ce035cdf3015dbfe1d9e4d58a6fa0aa10fbf6a0d8b80defca9"
+    },
+    "length": 1199440
    }
   },
-  "version": 19,
+  "version": 20,
   "x-tuf-on-ci-expiry-period": 365,
   "x-tuf-on-ci-signing-period": 60
  }
