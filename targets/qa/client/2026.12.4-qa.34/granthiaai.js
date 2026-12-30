@@ -774,9 +774,9 @@ var require_key2 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/minimatch@11.0.18/node_modules/minimatch/dist/commonjs/index.min.js
+// ../../node_modules/.pnpm/minimatch@11.0.28/node_modules/minimatch/dist/commonjs/index.min.js
 var require_index_min = __commonJS({
-  "../../node_modules/.pnpm/minimatch@11.0.18/node_modules/minimatch/dist/commonjs/index.min.js"(exports) {
+  "../../node_modules/.pnpm/minimatch@11.0.28/node_modules/minimatch/dist/commonjs/index.min.js"(exports) {
     "use strict";
     var e = (e2, t2) => () => (t2 || (e2((t2 = { exports: {} }).exports, t2, t2.exports), e2 = null), t2.exports);
     var t = /* @__PURE__ */ e(((e2) => {
@@ -806,324 +806,456 @@ var require_index_min = __commonJS({
       };
     }));
     var n = /* @__PURE__ */ e(((e2) => {
-      Object.defineProperty(e2, "__esModule", { value: true }), e2.EXPANSION_MAX_REWRITES = e2.EXPANSION_MAX_DEPTH = e2.EXPANSION_MAX_LENGTH = e2.EXPANSION_MAX = void 0, e2.expand = function(t2, n3 = {}) {
-        if (!t2) return [];
-        let { max: c3 = e2.EXPANSION_MAX, maxLength: l3 = e2.EXPANSION_MAX_LENGTH, maxDepth: u3 = e2.EXPANSION_MAX_DEPTH, maxRewrites: d3 = e2.EXPANSION_MAX_REWRITES } = n3;
-        return t2.slice(0, 2) === `{}` && (t2 = `\\{\\}` + t2.slice(2)), O2(t2.replace(p2, r2).replace(m2, i2).replace(h2, a2).replace(g2, o2).replace(_2, s2), c3, l3, u3, 0, d3, true).map(y2);
-      };
-      let n2 = t(), r2 = `\0SLASH` + Math.random() + `\0`, i2 = `\0OPEN` + Math.random() + `\0`, a2 = `\0CLOSE` + Math.random() + `\0`, o2 = `\0COMMA` + Math.random() + `\0`, s2 = `\0PERIOD` + Math.random() + `\0`, c2 = new RegExp(r2, `g`), l2 = new RegExp(i2, `g`), u2 = new RegExp(a2, `g`), d2 = new RegExp(o2, `g`), f2 = new RegExp(s2, `g`), p2 = /\\\\/g, m2 = /\\{/g, h2 = /\\}/g, g2 = /\\,/g, _2 = /\\\./g;
-      e2.EXPANSION_MAX = 1e5, e2.EXPANSION_MAX_LENGTH = 4e6, e2.EXPANSION_MAX_DEPTH = 1e3, e2.EXPANSION_MAX_REWRITES = 1e3;
-      function v2(e3) {
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.EXPANSION_MAX_STEPS = e2.EXPANSION_MAX_REWRITES = e2.EXPANSION_MAX_DEPTH = e2.EXPANSION_MAX_LENGTH = e2.EXPANSION_MAX = void 0, e2.expand = N2, e2.default = N2;
+      let n2 = t(), r2 = `\0SLASH` + Math.random().toFixed(16) + ``, i2 = `\0OPEN` + Math.random().toFixed(16) + ``, a2 = `\0CLOSE` + Math.random().toFixed(16) + ``, o2 = `\0COMMA` + Math.random().toFixed(16) + ``, s2 = `\0PERIOD` + Math.random().toFixed(16) + ``, c2 = `\0RCLOS` + Math.random().toFixed(16) + ``, l2 = new RegExp(r2, `g`), u2 = new RegExp(i2, `g`), d2 = new RegExp(a2, `g`), f2 = new RegExp(o2, `g`), p2 = new RegExp(s2, `g`), m2 = new RegExp(c2, `g`), h2 = /\\\\/g, g2 = /\\{/g, _2 = /\\}/g, v2 = /\\,/g, y2 = /\\\./g;
+      e2.EXPANSION_MAX = 1e5, e2.EXPANSION_MAX_LENGTH = 4e6, e2.EXPANSION_MAX_DEPTH = 1e3, e2.EXPANSION_MAX_REWRITES = 1e3, e2.EXPANSION_MAX_STEPS = 2e7;
+      function b2(e3) {
         return isNaN(e3) ? e3.charCodeAt(0) : parseInt(e3, 10);
       }
-      function y2(e3) {
-        return e3.replace(c2, `\\`).replace(l2, `{`).replace(u2, `}`).replace(d2, `,`).replace(f2, `.`);
+      function x2(e3) {
+        return e3.indexOf(`\0`) === -1 ? e3 : e3.replace(l2, `\\`).replace(u2, `{`).replace(d2, `}`).replace(m2, `}`).replace(f2, `,`).replace(p2, `.`);
       }
-      function b2(e3, t2) {
+      function S2(e3, t2) {
         for (let n3 = 0; n3 < t2.length; n3++) e3.push(t2[n3]);
       }
-      function x2(e3) {
-        let t2 = [], r3 = ``;
-        for (; ; ) {
-          let i3 = (0, n2.balanced)(`{`, `}`, e3);
-          if (!i3) {
-            let n3 = e3.split(`,`);
-            return n3[0] = r3 + n3[0], b2(t2, n3), t2;
-          }
-          let { pre: a3, body: o3, post: s3 } = i3, c3 = a3.split(`,`);
-          if (c3[0] = r3 + c3[0], c3[c3.length - 1] += `{` + o3 + `}`, !s3.length) return b2(t2, c3), t2;
-          r3 = c3.pop(), b2(t2, c3), e3 = s3;
-        }
+      function C2(e3, t2) {
+        return t2.escaped || t2.rewrote ? x2(e3).length : e3.length;
       }
-      function S2(e3) {
-        return `{` + e3 + `}`;
-      }
-      function C2(e3) {
-        return /^-?0\d/.test(e3);
-      }
-      function w2(e3, t2) {
-        return e3 <= t2;
+      function w2(e3, t2, r3) {
+        if (r3.remaining < 0) return;
+        let i3 = (0, n2.range)(`{`, `}`, t2), a3 = i3 !== void 0 && t2.indexOf(`{`) < i3[0];
+        if (r3.remaining -= i3 && !a3 ? i3[1] + 1 : e3.length, !(!i3 || r3.remaining < 0)) return { end: i3[1], pre: e3.slice(0, i3[0]), body: e3.slice(i3[0] + 1, i3[1]), post: e3.slice(i3[1] + 1), unmatched: a3 };
       }
       function T2(e3, t2) {
-        return e3 >= t2;
+        t2.remaining -= e3.length;
+        let n3 = [];
+        for (let t3 = 0; t3 < e3.length; t3++) {
+          let r4 = e3.charCodeAt(t3);
+          r4 === 123 ? n3.push(t3) : r4 === 125 && n3.length && n3.pop();
+        }
+        let r3 = ``, i3 = 0;
+        for (let t3 = 0; t3 < n3.length; t3++) {
+          let a3 = n3[t3];
+          r3 += e3.slice(i3, a3) + `\0`, i3 = a3 + 1;
+        }
+        return r3 + e3.slice(i3);
       }
-      function E2(e3, t2, n3, r3, i3, a3) {
-        let o3 = [], s3 = 0;
-        for (let c3 = 0; c3 < e3.length; c3++) for (let l3 = 0; l3 < n3.length; l3++) {
-          if (o3.length >= r3) return o3;
-          let u3 = e3[c3] + t2 + n3[l3];
-          if (!a3 || u3) {
-            if (s3 + u3.length > i3) return o3;
-            o3.push(u3), s3 += u3.length;
+      function E2(e3, t2) {
+        if (t2.remaining -= e3.length, t2.remaining < 0) return false;
+        let n3 = false;
+        for (let t3 = e3.length - 1; t3 >= 0; t3--) {
+          let r3 = e3.charCodeAt(t3);
+          if (r3 === 125) n3 = true;
+          else if (r3 === 10 || r3 === 13 || r3 === 8232 || r3 === 8233) n3 = false;
+          else if (r3 === 44 && n3 && e3.charCodeAt(t3 + 1) !== 44) return true;
+        }
+        return false;
+      }
+      let D2 = /^[-+]?\d+\.\.[-+]?\d+(?:\.\.[-+]?\d+)?$/, O2 = /^[a-zA-Z]\.\.[a-zA-Z](?:\.\.[-+]?\d+)?$/;
+      function k2(e3, t2, n3) {
+        if (e3.indexOf(`..`) === -1 || (n3.remaining -= e3.length, n3.remaining < 0)) return `none`;
+        let r3 = [], i3 = false;
+        for (let n4 = 0; n4 < e3.length; n4++) {
+          let a3 = e3.charCodeAt(n4);
+          if (a3 === 123) {
+            let t3 = r3[r3.length - 1];
+            t3 && (t3.hasChild = true), r3.push({ start: n4, dollar: n4 > 0 && e3.charCodeAt(n4 - 1) === 36, hasChild: false, hasSeqDots: false, hasValid: false });
+          } else if (a3 === 125) {
+            let a4 = r3.pop();
+            if (!a4) continue;
+            let o3 = r3.length + 1, s3 = false;
+            if (!a4.dollar) {
+              if (a4.hasChild) s3 = !a4.hasSeqDots && a4.hasValid;
+              else if (a4.hasSeqDots && o3 <= t2) {
+                let t3 = e3.slice(a4.start + 1, n4);
+                s3 = D2.test(t3) || O2.test(t3);
+              }
+            }
+            if (s3) {
+              let e4 = r3[r3.length - 1];
+              e4 ? e4.hasValid = true : i3 = true;
+            }
+          } else if (a3 === 46 && e3.charCodeAt(n4 + 1) === 46) {
+            let t3 = r3[r3.length - 1];
+            if (t3) e3.charCodeAt(n4 + 2) !== 125 && !e3.startsWith(c2, n4 + 2) && (t3.hasSeqDots = true);
+            else if (n4 + 2 < e3.length && !e3.startsWith(c2, n4 + 2)) return `topLevelSeq`;
           }
         }
-        return o3;
+        return i3 ? `nestedSeq` : `none`;
       }
-      function D2(e3, t2, n3, r3) {
-        let i3 = e3.split(/\.\./), a3 = [];
-        if (i3[0] === void 0 || i3[1] === void 0) return a3;
-        let o3 = v2(i3[0]), s3 = v2(i3[1]), c3 = Math.max(i3[0].length, i3[1].length), l3 = i3.length === 3 && i3[2] !== void 0 ? Math.max(Math.abs(v2(i3[2])), 1) : 1, u3 = w2;
-        s3 < o3 && (l3 *= -1, u3 = T2);
-        let d3 = i3.some(C2), f3 = 0;
-        for (let e4 = o3; u3(e4, s3) && a3.length < n3; e4 += l3) {
+      function A2(e3, t2) {
+        let n3 = Math.min(e3.length, t2.remaining + 1), r3 = 0, i3 = false;
+        for (let a3 = 0; a3 < n3; a3++) {
+          let n4 = e3.charCodeAt(a3);
+          if (n4 === 123) r3++;
+          else if (n4 === 125) {
+            if (r3 > 0) r3--;
+            else if (i3) return t2.remaining -= a3 + 1, a3;
+          } else r3 === 0 && (n4 === 44 || n4 === 46 && e3.charCodeAt(a3 + 1) === 46 && e3.charCodeAt(a3 + 2) !== 125 && !e3.startsWith(c2, a3 + 2)) && (i3 = true);
+        }
+        return t2.remaining -= e3.length, -1;
+      }
+      function j2(e3, t2) {
+        let n3 = [], r3 = ``;
+        for (; ; ) {
+          let i3 = w2(e3, e3, t2);
+          if (t2.remaining < 0) return;
+          if (!i3) {
+            let t3 = e3.split(`,`);
+            return t3[0] = r3 + t3[0], S2(n3, t3), n3;
+          }
+          let { pre: a3, body: o3, post: s3 } = i3, c3 = a3.split(`,`);
+          if (c3[0] = r3 + c3[0], c3[c3.length - 1] += `{` + o3 + `}`, !s3.length) return S2(n3, c3), n3;
+          r3 = c3.pop(), S2(n3, c3), e3 = s3;
+        }
+      }
+      function M2(e3, t2) {
+        return e3 === void 0 || isNaN(e3) ? t2 : e3;
+      }
+      function N2(t2, n3 = {}) {
+        var c3;
+        if (!t2) return [];
+        let l3 = M2(n3.max, e2.EXPANSION_MAX), u3 = M2(n3.maxLength, e2.EXPANSION_MAX_LENGTH), d3 = M2(n3.maxDepth, e2.EXPANSION_MAX_DEPTH), f3 = M2(n3.maxRewrites, e2.EXPANSION_MAX_REWRITES), p3 = M2(n3.maxSteps, e2.EXPANSION_MAX_STEPS);
+        t2.slice(0, 2) === `{}` && (t2 = `\\{\\}` + t2.slice(2));
+        let m3 = (c3 = t2).indexOf(`\\`) === -1 ? c3 : c3.replace(h2, r2).replace(g2, i2).replace(_2, a2).replace(v2, o2).replace(y2, s2), b3 = { remaining: p3, rewrote: false, escaped: m3 !== t2 }, S3 = B2(m3, l3, u3, d3, 0, f3, b3, true);
+        return m3 === t2 && !b3.rewrote ? S3 : S3.map(x2);
+      }
+      function P2(e3) {
+        return `{` + e3 + `}`;
+      }
+      function F2(e3) {
+        return /^-?0\d/.test(e3);
+      }
+      function I2(e3, t2) {
+        return e3 <= t2;
+      }
+      function L2(e3, t2) {
+        return e3 >= t2;
+      }
+      function R2(e3, t2, n3, r3, i3, a3, o3, s3, c3 = []) {
+        let l3 = [], u3 = 0, d3, f3 = s3.escaped || s3.rewrote, p3 = C2(n3, s3), m3 = [], h3 = [];
+        e: for (let s4 = 0; s4 < e3.length; s4++) {
+          let g3 = e3[s4] + n3, _3 = f3 ? (t2[s4] ?? e3[s4].length) + p3 : g3.length, v3 = r3, y3 = m3;
+          o3 && !g3 && (v3 = d3 ||= r3.filter((e4) => e4), y3 = h3);
+          for (let e4 = 0; e4 < v3.length; e4++) {
+            if (l3.length >= i3) break e;
+            let t3 = v3[e4], n4 = _3 + (f3 ? y3[e4] ??= x2(t3).length : t3.length);
+            if (u3 + n4 > a3) break e;
+            l3.push(g3 + t3), f3 && c3.push(n4), u3 += n4;
+          }
+        }
+        return s3.remaining -= l3.length, l3;
+      }
+      function z3(e3, t2, n3, r3, i3) {
+        let a3 = e3.split(/\.\./), o3 = [];
+        if (a3[0] === void 0 || a3[1] === void 0) return o3;
+        let s3 = b2(a3[0]), c3 = b2(a3[1]), l3 = Math.max(a3[0].length, a3[1].length), u3 = a3.length === 3 && a3[2] !== void 0 ? Math.max(Math.abs(b2(a3[2])), 1) : 1, d3 = I2;
+        c3 < s3 && (u3 *= -1, d3 = L2);
+        let f3 = F2(a3[0]) || F2(a3[1]), p3 = f3 ? l3 : 1, m3 = 0;
+        for (let e4 = s3; d3(e4, c3) && o3.length < n3; e4 += u3) {
+          if (i3.remaining -= p3, i3.remaining < 0) return;
           let n4;
           if (t2) (n4 = String.fromCharCode(e4)) === `\\` && (n4 = ``);
-          else if (n4 = String(e4), d3) {
-            let t3 = c3 - n4.length;
+          else if (n4 = String(e4), f3) {
+            let t3 = l3 - n4.length;
             if (t3 > 0) {
               let r4 = Array(t3 + 1).join(`0`);
               n4 = e4 < 0 ? `-` + r4 + n4.slice(1) : r4 + n4;
             }
           }
-          if (f3 + n4.length > r3) break;
-          a3.push(n4), f3 += n4.length;
+          if (m3 + n4.length > r3) break;
+          o3.push(n4), m3 += n4.length;
         }
-        return a3;
+        return o3;
       }
-      function O2(e3, t2, r3, i3, o3, s3, c3) {
-        if (o3 > i3) return [e3];
-        let l3 = [``], u3 = 0, d3 = false, f3 = true;
+      function B2(e3, t2, n3, r3, i3, a3, o3, s3) {
+        if (o3.remaining -= 16, i3 > r3) return [e3];
+        let l3 = [``], u3 = [], d3 = 0, f3 = false, p3 = true, m3 = e3, h3 = false, g3 = false, _3 = ``;
         for (; ; ) {
-          let p3 = (0, n2.balanced)(`{`, `}`, e3);
-          if (!p3) return E2(l3, e3, [``], t2, r3, d3);
-          let m3 = p3.pre;
-          if (/\$$/.test(m3)) {
-            if (l3 = E2(l3, m3 + `{` + p3.body + `}`, [``], t2, r3, d3 && !p3.post.length), f3 = false, !p3.post.length) break;
-            e3 = p3.post;
+          let v3 = w2(e3, m3, o3);
+          if (!v3) {
+            let r4 = _3 + e3;
+            return R2(l3, u3, r4, [``], t2, n3, f3, o3);
+          }
+          v3.unmatched && (m3 = T2(m3, o3));
+          let y3 = _3 + v3.pre, b3 = () => R2(l3, u3, y3 + `{` + v3.body + `}` + v3.post, [``], t2, n3, f3, o3);
+          if (/\$$/.test(v3.pre)) {
+            _3 = ``;
+            let r4 = [];
+            if (l3 = R2(l3, u3, y3 + `{` + v3.body + `}`, [``], t2, n3, f3 && !v3.post.length, o3, r4), u3 = r4, p3 = false, !v3.post.length) break;
+            e3 = v3.post, m3 = m3.slice(v3.end + 1);
             continue;
           }
-          let h3 = /^-?\d+\.\.-?\d+(?:\.\.-?\d+)?$/.test(p3.body), g3 = /^[a-zA-Z]\.\.[a-zA-Z](?:\.\.-?\d+)?$/.test(p3.body), _3 = h3 || g3, v3 = p3.body.indexOf(`,`) >= 0, y3;
-          if (!_3 && !v3) {
-            if (u3 < s3 && p3.post.match(/,(?!,).*\}/)) {
-              u3++, e3 = p3.pre + `{` + p3.body + a2 + p3.post, c3 = true;
-              continue;
-            }
-            return E2(l3, m3 + `{` + p3.body + `}` + p3.post, [``], t2, r3, d3);
-          }
-          if (f3 &&= (d3 = c3 && !_3, false), _3) y3 = D2(p3.body, g3, t2, r3);
-          else {
-            let n3 = x2(p3.body);
-            if (n3.length === 1 && n3[0] !== void 0 && (n3 = O2(n3[0], t2, r3, i3, o3 + 1, s3, false).map(S2), n3.length === 1)) {
-              if (l3 = E2(l3, m3 + n3[0], [``], t2, r3, d3 && !p3.post.length), !p3.post.length) break;
-              e3 = p3.post;
-              continue;
-            }
-            let a3 = d3 && !p3.post.length && !m3;
-            for (let e4 = 0; a3 && e4 < l3.length; e4++) l3[e4] && (a3 = false);
-            y3 = [];
-            let c4 = 0;
-            e: for (let e4 = 0; e4 < n3.length; e4++) {
-              let l4 = O2(n3[e4], t2, r3, i3, o3 + 1, s3, false);
-              for (let e5 = 0; e5 < l4.length; e5++) {
-                let n4 = l4[e5];
-                if (!a3 || n4) {
-                  if (y3.length >= t2 || c4 + n4.length > r3) break e;
-                  y3.push(n4), c4 += n4.length;
+          let x3 = D2.test(v3.body), S3 = O2.test(v3.body), M3 = x3 || S3, N3 = v3.body.indexOf(`,`) >= 0, F3;
+          if (!M3 && !N3) {
+            let x4 = k2(v3.body, r3 - i3, o3);
+            if (o3.remaining < 0) return b3();
+            if (v3.post.length && x4 !== `topLevelSeq`) {
+              if (!h3 && d3 < a3) {
+                if (E2(v3.post, o3)) {
+                  d3++, o3.rewrote = true, e3 = v3.pre + `{` + v3.body + c2 + v3.post, m3 = m3.slice(0, v3.end) + c2 + m3.slice(v3.end + 1), s3 = true;
+                  continue;
                 }
+                if (o3.remaining < 0) return b3();
+                h3 = true;
+              }
+              if (!g3) {
+                let t3 = A2(v3.post, o3);
+                if (o3.remaining < 0) return b3();
+                if (t3 >= 0) {
+                  p3 = false, _3 = y3 + `{` + v3.body + `}` + v3.post.slice(0, t3 + 1), e3 = v3.post.slice(t3 + 1), m3 = m3.slice(v3.end + 1 + t3 + 1);
+                  continue;
+                }
+                g3 = true;
+              }
+            }
+            if (x4 === `nestedSeq`) {
+              let s4 = B2(v3.body, t2, n3, r3, i3 + 1, a3, o3, false);
+              if (o3.remaining < 0) return b3();
+              _3 = ``, p3 = false;
+              let c3 = [], d4 = R2(l3, u3, y3, s4.map(P2), t2, n3, f3 && !v3.post.length, o3, c3);
+              if (o3.remaining < 0) return b3();
+              if (l3 = d4, u3 = c3, !v3.post.length) break;
+              e3 = v3.post, m3 = m3.slice(v3.end + 1);
+              continue;
+            }
+            p3 = false, _3 = y3 + `{` + v3.body + `}`, e3 = v3.post, m3 = m3.slice(v3.end + 1);
+            continue;
+          }
+          if (_3 = ``, p3 &&= (f3 = s3 && !M3, false), M3) {
+            if (!(F3 = z3(v3.body, S3, t2, n3, o3))) return b3();
+          } else {
+            let s4 = j2(v3.body, o3);
+            if (!s4) return b3();
+            if (s4.length === 1 && s4[0] !== void 0) {
+              if (s4 = B2(s4[0], t2, n3, r3, i3 + 1, a3, o3, false).map(P2), o3.remaining < 0) return b3();
+              if (s4.length === 1) {
+                let r4 = [], i4 = R2(l3, u3, y3 + s4[0], [``], t2, n3, f3 && !v3.post.length, o3, r4);
+                if (o3.remaining < 0) return b3();
+                if (l3 = i4, u3 = r4, !v3.post.length) break;
+                e3 = v3.post, m3 = m3.slice(v3.end + 1);
+                continue;
+              }
+            }
+            let c3 = f3 && !v3.post.length && !y3;
+            for (let e4 = 0; c3 && e4 < l3.length; e4++) l3[e4] && (c3 = false);
+            F3 = [];
+            let d4 = 0;
+            e: for (let e4 = 0; e4 < s4.length; e4++) {
+              let l4 = B2(s4[e4], t2, n3, r3, i3 + 1, a3, o3, false);
+              if (o3.remaining < 0) return b3();
+              for (let e5 = 0; e5 < l4.length; e5++) {
+                let r4 = l4[e5];
+                if (c3 && !r4) continue;
+                let i4 = C2(r4, o3);
+                if (F3.length >= t2 || d4 + i4 > n3) break e;
+                F3.push(r4), d4 += i4;
               }
             }
           }
-          if (l3 = E2(l3, m3, y3, t2, r3, d3 && !p3.post.length), !p3.post.length) break;
-          e3 = p3.post;
+          let I3 = [], L3 = R2(l3, u3, y3, F3, t2, n3, f3 && !v3.post.length, o3, I3);
+          if (o3.remaining < 0) return b3();
+          if (l3 = L3, u3 = I3, !v3.post.length) break;
+          e3 = v3.post, m3 = m3.slice(v3.end + 1);
         }
         return l3;
       }
     }));
     var r = /* @__PURE__ */ e(((e2) => {
-      Object.defineProperty(e2, "__esModule", { value: true }), e2.numericRange = void 0;
-      let t2 = (e3, t3) => e3 === t3 ? { t: `lit`, ch: String(e3) } : { t: `class`, re: RegExp(`^[${e3}-${t3}]$`) }, n2 = (e3, n3) => n3.map((n4) => [t2(e3, e3), ...n4]), r2 = (e3, i3) => {
-        let a2 = 0;
-        for (; a2 < e3.length && e3[a2] === i3[a2]; ) a2++;
-        if (a2) {
-          let n3 = Array.from(e3.slice(0, a2), (e4) => t2(+e4, +e4));
-          return r2(e3.slice(a2), i3.slice(a2)).map((e4) => [...n3, ...e4]);
-        }
-        if (!e3) return [[]];
-        let o2 = +e3[0], s2 = +i3[0], c2 = e3.slice(1), l2 = i3.slice(1), u2 = `0`.repeat(c2.length), d2 = `9`.repeat(c2.length), f2 = [];
-        c2 !== u2 && f2.push(...n2(o2++, r2(c2, d2)));
-        let p2 = l2 === d2 ? [] : n2(s2--, r2(u2, l2));
-        return o2 <= s2 && f2.push([t2(o2, s2), ...Array.from(c2, () => t2(0, 9))]), f2.push(...p2), f2;
-      }, i2 = (e3, t3, n3) => {
-        if (n3) return r2(String(e3).padStart(n3, `0`), String(t3).padStart(n3, `0`));
-        let i3 = [];
-        for (let n4 = String(e3).length; n4 <= String(t3).length; n4++) {
-          let a2 = Math.max(e3, n4 === 1 ? 0 : 10 ** (n4 - 1)), o2 = Math.min(t3, 10 ** n4 - 1);
-          i3.push(...r2(String(a2), String(o2)));
-        }
-        return i3;
-      };
-      e2.numericRange = (e3, t3) => {
-        let n3 = Number(e3), r3 = Number(t3);
-        if (!Number.isSafeInteger(n3) || !Number.isSafeInteger(r3)) return;
-        n3 > r3 && ([n3, r3] = [r3, n3]);
-        let a2 = /^-?0\d/.test(e3) || /^-?0\d/.test(t3) ? Math.max(e3.length, t3.length) : 0, o2 = [];
-        if (n3 < 0) {
-          let e4 = i2(Math.max(-r3, 1), -n3, a2 && a2 - 1);
-          o2.push(...e4.map((e5) => [{ t: `lit`, ch: `-` }, ...e5]));
-        }
-        return r3 >= 0 && o2.push(...i2(Math.max(n3, 0), r3, a2)), o2;
-      };
-    }));
-    var i = /* @__PURE__ */ e(((e2) => {
-      Object.defineProperty(e2, "__esModule", { value: true }), e2.parseClass = void 0;
-      let t2 = { "[:alnum:]": [`\\p{L}\\p{Nl}\\p{Nd}`], "[:alpha:]": [`\\p{L}\\p{Nl}`], "[:ascii:]": [`\\x00-\\x7f`], "[:blank:]": [`\\p{Zs}\\t`], "[:cntrl:]": [`\\p{Cc}`], "[:digit:]": [`\\p{Nd}`], "[:graph:]": [`\\p{Z}\\p{C}`, true], "[:lower:]": [`\\p{Ll}`], "[:print:]": [`\\p{C}`, true], "[:punct:]": [`\\p{P}\\p{S}`], "[:space:]": [`\\p{Z}\\t\\r\\n\\v\\f`], "[:upper:]": [`\\p{Lu}`], "[:word:]": [`\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}`], "[:xdigit:]": [`A-Fa-f0-9`] }, n2 = (e3) => e3.replace(/[[\]\\^-]/g, `\\$&`), r2 = /$./;
-      e2.parseClass = (e3, i2, a2 = false, o2) => {
-        let s2 = (e4) => {
-          let t3 = o2 ? e4.normalize(o2) : e4;
-          return [...t3].length === 1 ? t3 : e4;
-        }, c2 = i2;
-        if (e3.charAt(c2) !== `[`) throw Error(`not in a brace expression`);
-        let l2 = [], u2 = [], d2 = c2 + 1, f2 = false, p2 = false, m2 = false, h2 = c2, g2 = ``;
-        e: for (; d2 < e3.length; ) {
-          let i3 = String.fromCodePoint(e3.codePointAt(d2));
-          if ((i3 === `!` || i3 === `^`) && d2 === c2 + 1) {
-            m2 = true, d2++;
-            continue;
+      var t2 = (e3, t3) => () => (t3 || (e3((t3 = { exports: {} }).exports, t3, t3.exports), e3 = null), t3.exports), n2 = /* @__PURE__ */ t2(((e3) => {
+        Object.defineProperty(e3, "__esModule", { value: true }), e3.numericRange = void 0;
+        let t3 = (e4, t4) => e4 === t4 ? { t: `lit`, ch: String(e4) } : { t: `class`, re: RegExp(`^[${e4}-${t4}]$`) }, n3 = (e4, n4) => n4.map((n5) => [t3(e4, e4), ...n5]), r3 = (e4, i4) => {
+          let a3 = 0;
+          for (; a3 < e4.length && e4[a3] === i4[a3]; ) a3++;
+          if (a3) {
+            let n4 = Array.from(e4.slice(0, a3), (e5) => t3(+e5, +e5));
+            return r3(e4.slice(a3), i4.slice(a3)).map((e5) => [...n4, ...e5]);
           }
-          if (i3 === `]` && f2 && !p2) {
-            h2 = d2 + 1;
-            break;
+          if (!e4) return [[]];
+          let o3 = +e4[0], s3 = +i4[0], c3 = e4.slice(1), l3 = i4.slice(1), u3 = `0`.repeat(c3.length), d3 = `9`.repeat(c3.length), f3 = [];
+          c3 !== u3 && f3.push(...n3(o3++, r3(c3, d3)));
+          let p3 = l3 === d3 ? [] : n3(s3--, r3(u3, l3));
+          return o3 <= s3 && f3.push([t3(o3, s3), ...Array.from(c3, () => t3(0, 9))]), f3.push(...p3), f3;
+        }, i3 = (e4, t4, n4) => {
+          if (n4) return r3(String(e4).padStart(n4, `0`), String(t4).padStart(n4, `0`));
+          let i4 = [];
+          for (let n5 = String(e4).length; n5 <= String(t4).length; n5++) {
+            let a3 = Math.max(e4, n5 === 1 ? 0 : 10 ** (n5 - 1)), o3 = Math.min(t4, 10 ** n5 - 1);
+            i4.push(...r3(String(a3), String(o3)));
           }
-          if (f2 = true, i3 === `\\` && !p2) {
-            p2 = true, d2++;
-            continue;
+          return i4;
+        };
+        e3.numericRange = (e4, t4) => {
+          let n4 = Number(e4), r4 = Number(t4);
+          if (!Number.isSafeInteger(n4) || !Number.isSafeInteger(r4)) return;
+          n4 > r4 && ([n4, r4] = [r4, n4]);
+          let a3 = /^-?0\d/.test(e4) || /^-?0\d/.test(t4) ? Math.max(e4.length, t4.length) : 0, o3 = [];
+          if (n4 < 0) {
+            let e5 = i3(Math.max(-r4, 1), -n4, a3 && a3 - 1);
+            o3.push(...e5.map((e6) => [{ t: `lit`, ch: `-` }, ...e6]));
           }
-          if (i3 === `[` && !p2) {
-            for (let [n3, [i4, a4]] of Object.entries(t2)) if (e3.startsWith(n3, d2)) {
-              if (g2) return [r2, e3.length - c2];
-              d2 += n3.length, a4 ? u2.push(i4) : l2.push(i4);
-              continue e;
+          return r4 >= 0 && o3.push(...i3(Math.max(n4, 0), r4, a3)), o3;
+        };
+      })), r2 = /* @__PURE__ */ t2(((e3) => {
+        Object.defineProperty(e3, "__esModule", { value: true }), e3.parseClass = void 0;
+        let t3 = { "[:alnum:]": [`\\p{L}\\p{Nl}\\p{Nd}`], "[:alpha:]": [`\\p{L}\\p{Nl}`], "[:ascii:]": [`\\x00-\\x7f`], "[:blank:]": [`\\p{Zs}\\t`], "[:cntrl:]": [`\\p{Cc}`], "[:digit:]": [`\\p{Nd}`], "[:graph:]": [`\\p{Z}\\p{C}`, true], "[:lower:]": [`\\p{Ll}`], "[:print:]": [`\\p{C}`, true], "[:punct:]": [`\\p{P}\\p{S}`], "[:space:]": [`\\p{Z}\\t\\r\\n\\v\\f`], "[:upper:]": [`\\p{Lu}`], "[:word:]": [`\\p{L}\\p{Nl}\\p{Nd}\\p{Pc}`], "[:xdigit:]": [`A-Fa-f0-9`] }, n3 = (e4) => e4.replace(/[[\]\\^-]/g, `\\$&`), r3 = /$./;
+        e3.parseClass = (e4, i3, a3 = false, o3) => {
+          let s3 = (e5) => {
+            let t4 = o3 ? e5.normalize(o3) : e5;
+            return [...t4].length === 1 ? t4 : e5;
+          }, c3 = i3;
+          if (e4.charAt(c3) !== `[`) throw Error(`not in a brace expression`);
+          let l3 = [], u3 = [], d3 = c3 + 1, f3 = false, p3 = false, m3 = false, h3 = c3, g3 = ``;
+          e: for (; d3 < e4.length; ) {
+            let i4 = String.fromCodePoint(e4.codePointAt(d3));
+            if ((i4 === `!` || i4 === `^`) && d3 === c3 + 1) {
+              m3 = true, d3++;
+              continue;
             }
+            if (i4 === `]` && f3 && !p3) {
+              h3 = d3 + 1;
+              break;
+            }
+            if (f3 = true, i4 === `\\` && !p3) {
+              p3 = true, d3++;
+              continue;
+            }
+            if (i4 === `[` && !p3) {
+              for (let [n4, [i5, a5]] of Object.entries(t3)) if (e4.startsWith(n4, d3)) {
+                if (g3) return [r3, e4.length - c3];
+                d3 += n4.length, a5 ? u3.push(i5) : l3.push(i5);
+                continue e;
+              }
+            }
+            p3 = false;
+            let a4 = s3(i4);
+            g3 ? (a4.codePointAt(0) > g3.codePointAt(0) ? l3.push(n3(g3) + `-` + n3(a4)) : a4 === g3 && l3.push(n3(a4)), g3 = ``, d3 += i4.length) : e4.startsWith(`-]`, d3 + i4.length) ? (l3.push(n3(a4 + `-`)), d3 += i4.length + 1) : e4.startsWith(`-`, d3 + i4.length) ? (g3 = a4, d3 += i4.length + 1) : (l3.push(n3(a4)), d3 += i4.length);
           }
-          p2 = false;
-          let a3 = s2(i3);
-          g2 ? (a3.codePointAt(0) > g2.codePointAt(0) ? l2.push(n2(g2) + `-` + n2(a3)) : a3 === g2 && l2.push(n2(a3)), g2 = ``, d2 += i3.length) : e3.startsWith(`-]`, d2 + i3.length) ? (l2.push(n2(a3 + `-`)), d2 += i3.length + 1) : e3.startsWith(`-`, d2 + i3.length) ? (g2 = a3, d2 += i3.length + 1) : (l2.push(n2(a3)), d2 += i3.length);
-        }
-        if (h2 < d2) return [r2, 0];
-        if (!l2.length && !u2.length) return [r2, e3.length - c2];
-        let _2 = `[` + (m2 ? `^` : ``) + l2.join(``) + `]`, v2 = `[` + (m2 ? `` : `^`) + u2.join(``) + `]`, y2 = `^` + (l2.length && u2.length ? `(` + _2 + `|` + v2 + `)` : l2.length ? _2 : v2);
-        return [new RegExp(y2, a2 ? `iu` : `u`), h2 - c2];
-      };
-    }));
-    var a = /* @__PURE__ */ e(((e2) => {
+          if (h3 < d3) return [r3, 0];
+          if (!l3.length && !u3.length) return [r3, e4.length - c3];
+          let _3 = `[` + (m3 ? `^` : ``) + l3.join(``) + `]`, v3 = `[` + (m3 ? `` : `^`) + u3.join(``) + `]`, y3 = `^` + (l3.length && u3.length ? `(` + _3 + `|` + v3 + `)` : l3.length ? _3 : v3);
+          return [new RegExp(y3, a3 ? `iu` : `u`), h3 - c3];
+        };
+      }));
       Object.defineProperty(e2, "__esModule", { value: true }), e2.Matcher = void 0;
-      let t2 = r(), n2 = i(), a2 = { t: `match`, id: 0 }, o2 = (e3) => ({ t: `lit`, ch: e3 }), s2 = (e3) => e3.replace(/[\\^$.*+?()[\]{}|/]/g, `\\$&`), c2 = (e3) => RegExp(`^${s2(e3)}$`, `iu`), l2 = /* @__PURE__ */ new Map(), u2 = (e3) => {
-        let t3 = l2.get(e3);
-        return t3 || (t3 = c2(e3), l2.size >= 1e3 && l2.clear(), l2.set(e3, t3)), t3;
-      }, d2 = (e3, t3) => {
+      let i2 = n2(), a2 = r2(), o2 = { t: `match`, id: 0 }, s2 = (e3) => ({ t: `lit`, ch: e3 }), c2 = (e3) => e3.replace(/[\\^$.*+?()[\]{}|/]/g, `\\$&`), l2 = (e3) => RegExp(`^${c2(e3)}$`, `iu`), u2 = /* @__PURE__ */ new Map(), d2 = (e3) => {
+        let t3 = u2.get(e3);
+        return t3 || (t3 = l2(e3), u2.size >= 1e3 && u2.clear(), u2.set(e3, t3)), t3;
+      }, f2 = (e3, t3) => {
         if (t3 === e3.ch) return true;
         if (!e3.re) return false;
         let n3 = t3.charCodeAt(0);
         if (n3 >= 128) return e3.re.test(t3);
-        let r2 = e3.ascii ??= /* @__PURE__ */ new Uint8Array(128);
-        return r2[n3] ||= e3.re.test(t3) ? 1 : 2, r2[n3] === 1;
-      }, f2 = (e3, r2, i2, a3, s3) => {
+        let r3 = e3.ascii ??= /* @__PURE__ */ new Uint8Array(128);
+        return r3[n3] ||= e3.re.test(t3) ? 1 : 2, r3[n3] === 1;
+      }, p2 = (e3, t3, n3, r3, o3) => {
         let c3 = [];
         for (let l3 = 0; l3 < e3.length; ) {
           let u3 = String.fromCodePoint(e3.codePointAt(l3));
-          if (s3) {
-            let n3 = u3 === `\\` && e3.startsWith(s3, l3 + 1) ? 1 : 0;
-            if (n3 || u3 === s3) {
-              let r3 = l3 + n3 + s3.length, i3 = e3.indexOf(s3, r3), a4 = /^(-?\d+)\.\.(-?\d+)$/.exec(e3.slice(r3, i3)), o3 = i3 !== -1 && a4 && (0, t2.numericRange)(a4[1], a4[2]);
-              if (o3) {
-                c3.push({ t: `ext`, type: `@`, alts: o3 }), l3 = i3 + s3.length;
+          if (o3) {
+            let t4 = u3 === `\\` && e3.startsWith(o3, l3 + 1) ? 1 : 0;
+            if (t4 || u3 === o3) {
+              let n4 = l3 + t4 + o3.length, r4 = e3.indexOf(o3, n4), a3 = /^(-?\d+)\.\.(-?\d+)$/.exec(e3.slice(n4, r4)), s3 = r4 !== -1 && a3 && (0, i2.numericRange)(a3[1], a3[2]);
+              if (s3) {
+                c3.push({ t: `ext`, type: `@`, alts: s3 }), l3 = r4 + o3.length;
                 continue;
               }
             }
           }
           if (u3 === `\\`) {
-            let t3 = e3.codePointAt(l3 + 1), n3 = t3 === void 0 ? u3 : String.fromCodePoint(t3);
-            c3.push(o2(n3)), l3 += 1 + n3.length;
+            let t4 = e3.codePointAt(l3 + 1), n4 = t4 === void 0 ? u3 : String.fromCodePoint(t4);
+            c3.push(s2(n4)), l3 += 1 + n4.length;
           } else {
             if (u3 === `[`) {
-              let [t3, i3] = (0, n2.parseClass)(e3, l3, r2, a3);
+              let [n4, i3] = (0, a2.parseClass)(e3, l3, t3, r3);
               if (i3) {
-                c3.push({ t: `class`, re: t3 }), l3 += i3;
+                c3.push({ t: `class`, re: n4 }), l3 += i3;
                 continue;
               }
             }
-            !i2 && `!?+*@`.includes(u3) && e3[l3 + 1] === `(` ? (c3.push({ t: `open`, type: u3 }), l3 += 2) : (c3.push(!i2 && u3 === `|` ? { t: `bar` } : !i2 && u3 === `)` ? { t: `close` } : u3 === `*` ? { t: `star` } : u3 === `?` ? { t: `any` } : o2(u3)), l3 += u3.length);
+            !n3 && `!?+*@`.includes(u3) && e3[l3 + 1] === `(` ? (c3.push({ t: `open`, type: u3 }), l3 += 2) : (c3.push(!n3 && u3 === `|` ? { t: `bar` } : !n3 && u3 === `)` ? { t: `close` } : u3 === `*` ? { t: `star` } : u3 === `?` ? { t: `any` } : s2(u3)), l3 += u3.length);
           }
         }
         return c3;
-      }, p2 = (e3) => {
+      }, m2 = (e3) => {
         let t3 = /* @__PURE__ */ new Map(), n3 = [];
-        return e3.forEach((e4, r2) => {
-          e4.t === `open` ? n3.push(r2) : e4.t === `close` && n3.length && t3.set(n3.pop(), r2);
+        return e3.forEach((e4, r3) => {
+          e4.t === `open` ? n3.push(r3) : e4.t === `close` && n3.length && t3.set(n3.pop(), r3);
         }), t3;
-      }, m2 = (e3, t3, n3, r2, i2) => {
-        let a3 = [], s3 = [a3];
-        for (let c3 = n3; c3 < r2; c3++) {
-          let n4 = e3[c3], r3 = t3.get(c3);
-          if (n4.t === `open` && r3 !== void 0) {
-            let i3 = m2(e3, t3, c3 + 1, r3, false);
-            a3.push({ t: `ext`, type: n4.type, alts: i3 }), c3 = r3;
-          } else n4.t === `bar` && !i2 ? s3.push(a3 = []) : n4.t === `open` ? a3.push(o2(n4.type), o2(`(`)) : n4.t === `bar` ? a3.push(o2(`|`)) : n4.t === `close` ? a3.push(o2(`)`)) : a3.push(n4);
+      }, h2 = (e3, t3, n3, r3, i3) => {
+        let a3 = [], o3 = [a3];
+        for (let c3 = n3; c3 < r3; c3++) {
+          let n4 = e3[c3], r4 = t3.get(c3);
+          if (n4.t === `open` && r4 !== void 0) {
+            let i4 = h2(e3, t3, c3 + 1, r4, false);
+            a3.push({ t: `ext`, type: n4.type, alts: i4 }), c3 = r4;
+          } else n4.t === `bar` && !i3 ? o3.push(a3 = []) : n4.t === `open` ? a3.push(s2(n4.type), s2(`(`)) : n4.t === `bar` ? a3.push(s2(`|`)) : n4.t === `close` ? a3.push(s2(`)`)) : a3.push(n4);
         }
-        return s3;
-      }, h2 = (e3, t3) => {
-        let n3 = [], r2 = ``, i2 = () => {
-          for (let e4 of r2.normalize(t3)) n3.push(o2(e4));
-          r2 = ``;
-        };
-        for (let a3 of e3) a3.t === `lit` ? r2 += a3.ch : (i2(), n3.push(a3.t === `ext` ? { ...a3, alts: a3.alts.map((e4) => h2(e4, t3)) } : a3));
-        return i2(), n3;
+        return o3;
       }, g2 = (e3, t3) => {
-        let n3 = 1, r2 = (e4) => ({ t: `split`, id: n3++, out: e4 }), i2 = (e4, t4) => e4.reduceRight((e5, t5) => o3(t5, e5), t4), o3 = (e4, o4) => {
+        let n3 = [], r3 = ``, i3 = () => {
+          for (let e4 of r3.normalize(t3)) n3.push(s2(e4));
+          r3 = ``;
+        };
+        for (let a3 of e3) a3.t === `lit` ? r3 += a3.ch : (i3(), n3.push(a3.t === `ext` ? { ...a3, alts: a3.alts.map((e4) => g2(e4, t3)) } : a3));
+        return i3(), n3;
+      }, _2 = (e3, t3) => {
+        let n3 = 1, r3 = (e4) => ({ t: `split`, id: n3++, out: e4 }), i3 = (e4, t4) => e4.reduceRight((e5, t5) => a3(t5, e5), t4), a3 = (e4, a4) => {
           switch (e4.t) {
             case `lit`:
-              let r3 = t3 ? u2(e4.ch) : void 0;
-              return { t: `lit`, id: n3++, ch: e4.ch, re: r3, next: o4 };
+              let r4 = t3 ? d2(e4.ch) : void 0;
+              return { t: `lit`, id: n3++, ch: e4.ch, re: r4, next: a4 };
             case `any`:
             case `star`:
-              return { t: e4.t, id: n3++, next: o4 };
+              return { t: e4.t, id: n3++, next: a4 };
             case `class`:
-              return { t: `class`, id: n3++, re: e4.re, next: o4 };
+              return { t: `class`, id: n3++, re: e4.re, next: a4 };
           }
-          let s3 = (t4) => e4.alts.map((e5) => i2(e5, t4));
+          let s3 = (t4) => e4.alts.map((e5) => i3(e5, t4));
           switch (e4.type) {
             case `@`:
-              return r2(s3(o4));
+              return r3(s3(a4));
             case `?`:
-              return r2([o4, ...s3(o4)]);
+              return r3([a4, ...s3(a4)]);
             case `!`:
-              return { t: `neg`, id: n3++, sub: r2(s3(a2)), next: o4 };
+              return { t: `neg`, id: n3++, sub: r3(s3(o2)), next: a4 };
           }
-          let c3 = r2([]), l3 = r2(s3(c3));
-          return c3.out.push(o4, l3), e4.type === `*` ? c3 : l3;
+          let c3 = r3([]), l3 = r3(s3(c3));
+          return c3.out.push(a4, l3), e4.type === `*` ? c3 : l3;
         };
-        return [i2(e3, a2), n3];
-      }, _2 = (e3) => {
-        let t3 = [], n3 = /* @__PURE__ */ new Set(), r2 = (e4) => e4.t === `match` ? `match` : String(e4.id), i2 = (e4, a3) => {
+        return [i3(e3, o2), n3];
+      }, v2 = (e3) => {
+        let t3 = [], n3 = /* @__PURE__ */ new Set(), r3 = (e4) => e4.t === `match` ? `match` : String(e4.id), i3 = (e4, a3) => {
           if (e4.t === `match` || n3.has(e4)) return;
           n3.add(e4);
           let o3 = (n4) => t3.push(`${a3}${e4.id}: ${n4}`);
           switch (e4.t) {
             case `split`:
-              o3(`split -> ${e4.out.map(r2).join(`, `)}`);
-              for (let t4 of e4.out) i2(t4, a3);
+              o3(`split -> ${e4.out.map(r3).join(`, `)}`);
+              for (let t4 of e4.out) i3(t4, a3);
               return;
             case `neg`:
-              return o3(`!(${r2(e4.sub)}) -> ${r2(e4.next)}`), i2(e4.sub, a3 + `  `), i2(e4.next, a3);
+              return o3(`!(${r3(e4.sub)}) -> ${r3(e4.next)}`), i3(e4.sub, a3 + `  `), i3(e4.next, a3);
             case `lit`:
-              o3(`${JSON.stringify(e4.ch)} -> ${r2(e4.next)}`);
+              o3(`${JSON.stringify(e4.ch)} -> ${r3(e4.next)}`);
               break;
             case `class`:
-              o3(`${e4.re} -> ${r2(e4.next)}`);
+              o3(`${e4.re} -> ${r3(e4.next)}`);
               break;
             default:
-              o3(`${e4.t === `any` ? `?` : `*`} -> ${r2(e4.next)}`);
+              o3(`${e4.t === `any` ? `?` : `*`} -> ${r3(e4.next)}`);
           }
-          i2(e4.next, a3);
+          i3(e4.next, a3);
         };
-        return i2(e3, ``), [`start -> ${r2(e3)}`, ...t3].join(`
+        return i3(e3, ``), [`start -> ${r3(e3)}`, ...t3].join(`
 `);
       };
-      var v2 = class {
+      var y2 = class {
         gen;
         threads = [];
         match = false;
         runs = [];
+        byNeg = /* @__PURE__ */ new Map();
         ids = [];
         constructor(e3) {
           this.gen = e3;
@@ -1132,10 +1264,14 @@ var require_index_min = __commonJS({
           return !this.threads.length && !this.match && !this.runs.length;
         }
       };
-      let y2 = 0, b2 = 0, x2 = (e3 = 1) => {
-        if ((y2 += e3) > b2) throw RangeError(`pattern is too complex to match`);
-      }, S2 = (e3, t3) => (x2(), e3.ids.length !== t3.ids.length || e3.runs.length !== t3.runs.length || e3.ids.some((e4, n3) => e4 !== t3.ids[n3]) ? false : e3.runs.every((e4) => t3.runs.some((t4) => t4.neg === e4.neg && S2(t4.state, e4.state)))), C2 = (e3) => ({ has: new Float64Array(e3), seen: new Float64Array(e3), gen: 0 });
-      var w2 = class {
+      let b2 = 0, x2 = 0, S2 = (e3 = 1) => {
+        if ((b2 += e3) > x2) throw RangeError(`pattern is too complex to match`);
+      }, C2 = (e3, t3) => {
+        if (S2(), e3.ids.length !== t3.ids.length || e3.runs.length !== t3.runs.length) return false;
+        for (let n3 = 0; n3 < e3.ids.length; n3++) if (S2(), e3.ids[n3] !== t3.ids[n3]) return false;
+        return e3.runs.every((e4) => t3.byNeg.get(e4.neg)?.some((t4) => C2(t4.state, e4.state)));
+      }, w2 = (e3) => ({ has: new Float64Array(e3), seen: new Float64Array(e3), gen: 0 });
+      var T2 = class {
         dots;
         dotStart;
         #e;
@@ -1143,10 +1279,10 @@ var require_index_min = __commonJS({
           this.dots = e3, this.dotStart = t3, this.#e = n3;
         }
         state() {
-          return new v2(++this.#e.gen);
+          return new y2(++this.#e.gen);
         }
         done(e3) {
-          return x2(e3.threads.length + 1), e3.ids = e3.threads.map((e4) => e4.id).sort((e4, t3) => e4 - t3), e3.match && e3.ids.unshift(a2.id), e3;
+          return S2(e3.threads.length + 1), e3.ids = e3.threads.map((e4) => e4.id).sort((e4, t3) => e4 - t3), e3.match && e3.ids.unshift(o2.id), e3;
         }
         #t(e3, t3) {
           let { seen: n3 } = this.#e;
@@ -1159,19 +1295,19 @@ var require_index_min = __commonJS({
         restricted(e3, t3) {
           return t3 && (this.dots || this.dotStart && e3 === 0);
         }
-        add(e3, t3, n3, r2) {
-          switch (x2(), t3.t) {
+        add(e3, t3, n3, r3) {
+          switch (S2(), t3.t) {
             case `split`:
               if (!this.#t(e3, t3)) return;
-              for (let i3 of t3.out) this.add(e3, i3, n3, r2);
+              for (let i4 of t3.out) this.add(e3, i4, n3, r3);
               return;
             case `neg`:
               if (!this.#t(e3, t3)) return;
-              let i2 = this.state();
-              return this.add(i2, t3.sub, n3, false), this.done(i2), this.addRun(e3, { t: `run`, neg: t3, state: i2 }, n3, r2);
+              let i3 = this.state();
+              return this.add(i3, t3.sub, n3, false), this.done(i3), this.addRun(e3, { t: `run`, neg: t3, state: i3 }, n3, r3);
             case `star`:
-              if (this.restricted(n3, r2)) return;
-              this.#n(e3, t3) && this.add(e3, t3.next, n3, r2);
+              if (this.restricted(n3, r3)) return;
+              this.#n(e3, t3) && this.add(e3, t3.next, n3, r3);
               return;
             case `match`:
               e3.match = true;
@@ -1180,42 +1316,47 @@ var require_index_min = __commonJS({
               this.#n(e3, t3);
           }
         }
-        addRun(e3, t3, n3, r2) {
-          for (let n4 of e3.runs) if (n4.neg === t3.neg && S2(n4.state, t3.state)) return;
-          e3.runs.push(t3), t3.state.match || this.add(e3, t3.neg.next, n3, r2);
+        addRun(e3, t3, n3, r3) {
+          let i3 = e3.byNeg.get(t3.neg);
+          if (!i3) e3.byNeg.set(t3.neg, [t3]);
+          else {
+            for (let e4 of i3) if (C2(e4.state, t3.state)) return;
+            i3.push(t3);
+          }
+          e3.runs.push(t3), t3.state.match || this.add(e3, t3.neg.next, n3, r3);
         }
-        step(e3, t3, n3, r2) {
-          let i2 = this.state();
+        step(e3, t3, n3, r3) {
+          let i3 = this.state();
           for (let a3 of e3.threads) switch (a3.t) {
             case `lit`:
-              d2(a3, t3) && this.add(i2, a3.next, n3 + 1, r2);
+              f2(a3, t3) && this.add(i3, a3.next, n3 + 1, r3);
               break;
             case `any`:
-              this.restricted(n3, r2) || this.add(i2, a3.next, n3 + 1, r2);
+              this.restricted(n3, r3) || this.add(i3, a3.next, n3 + 1, r3);
               break;
             case `class`:
-              !this.restricted(n3, r2) && a3.re.test(t3) && this.add(i2, a3.next, n3 + 1, r2);
+              !this.restricted(n3, r3) && a3.re.test(t3) && this.add(i3, a3.next, n3 + 1, r3);
               break;
             case `star`:
-              this.restricted(n3, r2) || this.add(i2, a3, n3 + 1, r2);
+              this.restricted(n3, r3) || this.add(i3, a3, n3 + 1, r3);
           }
-          if (!this.restricted(n3, r2)) for (let a3 of e3.runs) {
+          if (!this.restricted(n3, r3)) for (let a3 of e3.runs) {
             if (a3.state.dead) {
-              this.addRun(i2, a3, n3 + 1, r2);
+              this.addRun(i3, a3, n3 + 1, r3);
               continue;
             }
             let e4 = this.step(a3.state, t3, n3, false);
-            this.addRun(i2, { t: `run`, neg: a3.neg, state: e4 }, n3 + 1, r2);
+            this.addRun(i3, { t: `run`, neg: a3.neg, state: e4 }, n3 + 1, r3);
           }
-          return this.done(i2);
+          return this.done(i3);
         }
       };
-      let T2 = (e3) => {
-        x2(e3.ids.length + 1);
+      let E2 = (e3) => {
+        S2(e3.ids.length + 1);
         let t3 = e3.ids.join();
-        return e3.runs.length ? `${t3}|${e3.runs.map((e4) => `${e4.neg.id}(${T2(e4.state)})`).sort().join(`|`)}` : t3;
+        return e3.runs.length ? `${t3}|${e3.runs.map((e4) => `${e4.neg.id}(${E2(e4.state)})`).sort().join(`|`)}` : t3;
       };
-      var E2 = class {
+      var D2 = class {
         #e;
         #t = /* @__PURE__ */ new Map();
         #n = 0;
@@ -1224,17 +1365,17 @@ var require_index_min = __commonJS({
         #a;
         #o;
         constructor(e3, t3) {
-          this.#e = e3, this.#a = new w2(false, false, t3), this.#o = new w2(false, true, t3);
+          this.#e = e3, this.#a = new T2(false, false, t3), this.#o = new T2(false, true, t3);
         }
         #s(e3) {
           return { state: e3, match: e3.match, dead: e3.dead, next: /* @__PURE__ */ new Map() };
         }
         #c(e3) {
-          let t3 = T2(e3), n3 = this.#t.get(t3);
-          if (n3) return n3;
           this.#n > 262144 && this.#l();
-          let r2 = this.#s(e3);
-          return this.#t.set(t3, r2), this.#n += t3.length + 1, r2;
+          let t3 = E2(e3), n3 = this.#t.get(t3);
+          if (n3) return n3;
+          let r3 = this.#s(e3);
+          return this.#t.set(t3, r3), this.#n += t3.length + 1, r3;
         }
         #l() {
           this.#t.clear(), this.#n = 0, this.#r = void 0, this.#i = void 0;
@@ -1250,28 +1391,28 @@ var require_index_min = __commonJS({
           return this.#a.add(t3, this.#e, 0, true), this.#r = this.#c(this.#a.done(t3));
         }
         next(e3, t3) {
-          let n3 = t3.charCodeAt(0), r2 = n3 < 128 ? void 0 : e3.next.get(t3);
-          if (r2) return r2;
-          let i2 = e3 === this.#i ? this.#c(this.#o.step(e3.state, t3, 0, true)) : this.#c(this.#a.step(e3.state, t3, 1, true));
-          return n3 < 128 ? (e3.ascii || (e3.ascii = Array(128), this.#n += 128), e3.ascii[n3] = i2) : e3.next.set(t3, i2), this.#n++, i2;
+          let n3 = t3.charCodeAt(0), r3 = n3 < 128 ? void 0 : e3.next.get(t3);
+          if (r3) return r3;
+          let i3 = e3 === this.#i ? this.#c(this.#o.step(e3.state, t3, 0, true)) : this.#c(this.#a.step(e3.state, t3, 1, true));
+          return n3 < 128 ? (e3.ascii || (e3.ascii = Array(128), this.#n += 128), e3.ascii[n3] = i3) : e3.next.set(t3, i3), this.#n++, i3;
         }
       };
-      let D2 = (e3) => {
+      let O2 = (e3) => {
         let t3 = [];
         for (let n3 = e3; n3.t !== `match`; n3 = n3.next) {
           if (n3.t === `split` || n3.t === `neg`) return;
           t3.push(n3);
         }
         return t3;
-      }, O2 = (e3, t3, n3, r2) => {
-        let i2 = e3.length - 1;
-        for (; i2 >= 0 && e3[i2].t !== `star`; ) i2--;
+      }, k2 = (e3, t3, n3, r3) => {
+        let i3 = e3.length - 1;
+        for (; i3 >= 0 && e3[i3].t !== `star`; ) i3--;
         let a3 = 0, o3 = n3, s3 = -1, c3 = 0;
-        for (; o3 < r2; ) {
+        for (; o3 < r3; ) {
           let n4 = e3[a3];
           if (n4?.t === `star`) {
-            if (a3 === i2) {
-              let t4 = r2 - (e3.length - ++a3);
+            if (a3 === i3) {
+              let t4 = r3 - (e3.length - ++a3);
               if (t4 < o3) return false;
               o3 = t4, s3 = -1;
               continue;
@@ -1280,7 +1421,7 @@ var require_index_min = __commonJS({
             continue;
           }
           let l3 = t3[o3];
-          if (n4 && (n4.t === `any` || n4.t === `lit` && d2(n4, l3) || n4.t === `class` && n4.re.test(l3))) a3++, o3++;
+          if (n4 && (n4.t === `any` || n4.t === `lit` && f2(n4, l3) || n4.t === `class` && n4.re.test(l3))) a3++, o3++;
           else {
             if (s3 === -1) return false;
             a3 = s3 + 1, o3 = ++c3;
@@ -1288,23 +1429,23 @@ var require_index_min = __commonJS({
         }
         for (; e3[a3]?.t === `star`; ) a3++;
         return a3 === e3.length;
-      }, k2 = (e3) => {
+      }, A2 = (e3) => {
         let t3 = 0, n3 = 0;
-        for (let r2 of e3) {
-          let [e4, i2] = A2(r2);
-          t3 += e4, n3 += i2;
+        for (let r3 of e3) {
+          let [e4, i3] = j2(r3);
+          t3 += e4, n3 += i3;
         }
         return [t3, n3];
-      }, A2 = (e3) => {
+      }, j2 = (e3) => {
         if (e3.t === `star`) return [0, 1 / 0];
         if (e3.t !== `ext`) return [1, 1];
         if (e3.type === `!`) return [0, 1 / 0];
-        let t3 = e3.alts.map(k2), n3 = Math.min(...t3.map((e4) => e4[0])), r2 = Math.max(...t3.map((e4) => e4[1])), i2 = r2 === 0 ? 0 : 1 / 0;
-        return e3.type === `@` ? [n3, r2] : e3.type === `?` ? [0, r2] : e3.type === `*` ? [0, i2] : [n3, i2];
-      }, j2 = (e3, t3, n3) => {
-        for (let r2 = 0; r2 < e3.length; r2++) if (!d2(e3[r2], t3[n3 + r2])) return false;
+        let t3 = e3.alts.map(A2), n3 = Math.min(...t3.map((e4) => e4[0])), r3 = Math.max(...t3.map((e4) => e4[1])), i3 = r3 === 0 ? 0 : 1 / 0;
+        return e3.type === `@` ? [n3, r3] : e3.type === `?` ? [0, r3] : e3.type === `*` ? [0, i3] : [n3, i3];
+      }, M2 = (e3, t3, n3) => {
+        for (let r3 = 0; r3 < e3.length; r3++) if (!f2(e3[r3], t3[n3 + r3])) return false;
         return true;
-      }, M2 = /[/\ud800-\udfff]/, N2 = /[\ud800-\udfff]/, P2 = (e3) => N2.test(e3) ? [...e3] : e3, F2 = (e3) => {
+      }, N2 = /[/\ud800-\udfff]/, P2 = /[\ud800-\udfff]/, F2 = (e3) => P2.test(e3) ? [...e3] : e3, I2 = (e3) => {
         if (e3.includes(`/`)) throw Error(`can only match a single path portion, got: ` + e3);
       };
       e2.Matcher = class {
@@ -1331,14 +1472,14 @@ var require_index_min = __commonJS({
         constructor(e3, t3 = {}) {
           if (e3.includes(`/`)) throw Error(`can only match a single path portion, got pattern: ` + e3);
           this.pattern = e3, this.options = t3;
-          let { nocase: n3 = false, noext: r2 = false, normalize: i2 } = t3;
-          this.#_ = i2 === true ? `NFC` : i2 || void 0;
-          let a3 = /^[?*+@]\(\)$/.test(e3), o3 = f2(e3, n3, r2 || a3, this.#_, t3.rangeMark), [s3] = m2(o3, p2(o3), 0, o3.length, true);
-          this.#_ && (s3 = h2(s3, this.#_));
-          let [c3, l3] = g2(s3, n3);
+          let { nocase: n3 = false, noext: r3 = false, normalize: i3 } = t3;
+          this.#_ = i3 === true ? `NFC` : i3 || void 0;
+          let a3 = /^[?*+@]\(\)$/.test(e3), o3 = p2(e3, n3, r3 || a3, this.#_, t3.rangeMark), [s3] = h2(o3, m2(o3), 0, o3.length, true);
+          this.#_ && (s3 = g2(s3, this.#_));
+          let [c3, l3] = _2(s3, n3);
           if (this.#e = c3, this.#t = l3, s3.every((e4) => e4.t === `lit`)) this.#i = s3.map((e4) => e4.ch).join(``), this.#a = n3;
           else {
-            let e4 = (e5) => e5.t === `lit` ? n3 ? { ch: e5.ch, re: u2(e5.ch) } : { ch: e5.ch } : void 0;
+            let e4 = (e5) => e5.t === `lit` ? n3 ? { ch: e5.ch, re: d2(e5.ch) } : { ch: e5.ch } : void 0;
             for (let t5 of s3) {
               let n4 = e4(t5);
               if (!n4) break;
@@ -1349,111 +1490,114 @@ var require_index_min = __commonJS({
               if (!n4) break;
               this.#f.unshift(n4);
             }
-            this.#h = !!(this.#d.length || this.#f.length), n3 || (this.#p = this.#d.map((e5) => e5.ch).join(``), this.#m = this.#f.map((e5) => e5.ch).join(``)), this.#s = D2(this.#e)?.slice(this.#d.length, -this.#f.length || void 0), this.#c = !!this.#s?.every((e5) => e5.t === `star` || e5.t === `any`);
-            let [t4, r3] = k2(s3);
-            this.#l = t4, this.#u = r3;
+            this.#h = !!(this.#d.length || this.#f.length), n3 || (this.#p = this.#d.map((e5) => e5.ch).join(``), this.#m = this.#f.map((e5) => e5.ch).join(``)), this.#s = O2(this.#e)?.slice(this.#d.length, -this.#f.length || void 0), this.#c = !!this.#s?.every((e5) => e5.t === `star` || e5.t === `any`);
+            let [t4, r4] = A2(s3);
+            this.#l = t4, this.#u = r4;
           }
         }
         test(e3) {
-          return this.#_ ? (F2(e3), this.#v(e3.normalize(this.#_))) : M2.test(e3) ? (F2(e3), this.#v(e3, [...e3])) : this.#v(e3, e3);
+          return this.#_ ? (I2(e3), this.#v(e3.normalize(this.#_))) : N2.test(e3) ? (I2(e3), this.#v(e3, [...e3])) : this.#v(e3, e3);
         }
         testUnchecked(e3) {
           return this.#v(this.#_ ? e3.normalize(this.#_) : e3);
         }
         #v(e3, t3) {
-          if (this.#i !== void 0) return this.#a ? (this.#o ??= c2(this.#i)).test(e3) : e3 === this.#i;
-          let n3 = this.#l, r2 = this.#u;
+          if (this.#i !== void 0) return this.#a ? (this.#o ??= l2(this.#i)).test(e3) : e3 === this.#i;
+          let n3 = this.#l, r3 = this.#u;
           if (t3 === void 0) {
-            let i3 = e3.length, a4 = i3 + 1 >> 1;
-            if (i3 < n3 || a4 > r2) return false;
-            (a4 < n3 || i3 > r2) && (t3 = P2(e3));
+            let i4 = e3.length, a4 = i4 + 1 >> 1;
+            if (i4 < n3 || a4 > r3) return false;
+            (a4 < n3 || i4 > r3) && (t3 = F2(e3));
           }
-          if (t3 !== void 0 && (t3.length < n3 || t3.length > r2)) return false;
-          let i2 = this.#d.length;
+          if (t3 !== void 0 && (t3.length < n3 || t3.length > r3)) return false;
+          let i3 = this.#d.length;
           if (this.#h) {
             if (this.#p !== void 0 && this.#m !== void 0) {
               if (!e3.startsWith(this.#p) || !e3.endsWith(this.#m)) return false;
             } else {
-              t3 ??= P2(e3);
+              t3 ??= F2(e3);
               let n4 = t3.length - this.#f.length;
-              if (!j2(this.#d, t3, 0) || !j2(this.#f, t3, n4)) return false;
+              if (!M2(this.#d, t3, 0) || !M2(this.#f, t3, n4)) return false;
             }
           }
           let a3 = !this.options.dot && e3.startsWith(`.`);
           if (this.#s) {
-            if (e3 === `.` || e3 === `..` || a3 && !i2) return false;
+            if (e3 === `.` || e3 === `..` || a3 && !i3) return false;
             if (this.#c) return true;
-            t3 ??= P2(e3);
+            t3 ??= F2(e3);
             let n4 = t3.length - this.#f.length;
-            return O2(this.#s, t3, i2, n4);
+            return k2(this.#s, t3, i3, n4);
           }
-          if (t3 ??= P2(e3), y2 = 0, b2 = Math.min(16 * (t3.length + 1) * this.#t, 4194304), e3 === `.` || e3 === `..`) {
-            this.#n ??= C2(this.#t);
-            let e4 = this.#r ??= new w2(true, false, this.#n), n4 = e4.state();
+          if (t3 ??= F2(e3), b2 = 0, x2 = Math.min(16 * (t3.length + 1) * this.#t, 4194304), e3 === `.` || e3 === `..`) {
+            this.#n ??= w2(this.#t);
+            let e4 = this.#r ??= new T2(true, false, this.#n), n4 = e4.state();
             e4.add(n4, this.#e, 0, true);
-            let r3 = e4.done(n4);
-            for (let n5 = 0; n5 < t3.length; n5++) r3 = e4.step(r3, t3[n5], n5, true);
-            return r3.match;
+            let r4 = e4.done(n4);
+            for (let n5 = 0; n5 < t3.length; n5++) r4 = e4.step(r4, t3[n5], n5, true);
+            return r4.match;
           }
-          this.#n ??= C2(this.#t);
-          let o3 = this.#g ??= new E2(this.#e, this.#n), s3 = o3.start(a3), l3 = t3 === e3;
+          this.#n ??= w2(this.#t);
+          let o3 = this.#g ??= new D2(this.#e, this.#n), s3 = o3.start(a3), c3 = t3 === e3;
           for (let n4 = 0; n4 < t3.length; n4++) {
             if (s3.dead) return false;
-            let r3 = l3 ? e3.charCodeAt(n4) : t3[n4].charCodeAt(0);
-            s3 = s3.ascii?.[r3] ?? o3.next(s3, t3[n4]);
+            let r4 = c3 ? e3.charCodeAt(n4) : t3[n4].charCodeAt(0);
+            s3 = s3.ascii?.[r4] ?? o3.next(s3, t3[n4]);
           }
           return s3.match;
         }
         toString() {
-          return _2(this.#e);
+          return v2(this.#e);
         }
       };
     }));
+    var i = /* @__PURE__ */ e(((e2) => {
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.assertValidPattern = e2.MAX_PATTERN_LENGTH = void 0, e2.MAX_PATTERN_LENGTH = 65536, e2.assertValidPattern = (t2) => {
+        if (typeof t2 != `string`) throw TypeError(`invalid pattern`);
+        if (t2.length > e2.MAX_PATTERN_LENGTH) throw TypeError(`pattern is too long`);
+      };
+    }));
+    var a = /* @__PURE__ */ e(((e2) => {
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.escape = void 0, e2.escape = (e3, { windowsPathsNoEscape: t2 = false, allowWindowsEscape: n2, magicalBraces: r2 = false } = {}) => {
+        let i2 = t2 || n2 === false, a2 = r2 ? i2 ? e3.replace(/[?*()[\]{}]/g, `[$&]`) : e3.replace(/[?*()[\]\\{}]/g, `\\$&`) : i2 ? e3.replace(/[?*()[\]]/g, `[$&]`) : e3.replace(/[?*()[\]\\]/g, `\\$&`), o2 = a2.charAt(0);
+        return o2 === `#` ? (i2 ? `[#]` : `\\#`) + a2.slice(1) : o2 === `!` ? (i2 ? `@(!)` : `\\!`) + a2.slice(1) : a2;
+      };
+    }));
     var o = /* @__PURE__ */ e(((e2) => {
-      Object.defineProperty(e2, "__esModule", { value: true }), e2.assertValidPattern = void 0, e2.assertValidPattern = (e3) => {
-        if (typeof e3 != `string`) throw TypeError(`invalid pattern`);
-        if (e3.length > 65536) throw TypeError(`pattern is too long`);
+      Object.defineProperty(e2, "__esModule", { value: true }), e2.unescape = void 0, e2.unescape = (t2, { windowsPathsNoEscape: n2 = false, allowWindowsEscape: r2, magicalBraces: i2 = true } = {}) => {
+        let a2 = n2 || r2 === false;
+        return a2 && t2.startsWith(`@(!)`) ? `!` + (0, e2.unescape)(t2.slice(4), { windowsPathsNoEscape: a2, magicalBraces: i2 }) : i2 ? a2 ? t2.replace(/\[([^/\\])\]/gu, `$1`) : t2.replace(/\\.|\[([^/\\])\]/gu, (e3, t3) => t3 ?? e3).replace(/\\([^/])/g, `$1`) : a2 ? t2.replace(/\[([^/\\{}])\]/gu, `$1`) : t2.replace(/\\.|\[([^/\\{}])\]/gu, (e3, t3) => t3 ?? e3).replace(/\\([^/{}])/g, `$1`);
       };
-    }));
-    var s = /* @__PURE__ */ e(((e2) => {
-      Object.defineProperty(e2, "__esModule", { value: true }), e2.escape = void 0, e2.escape = (e3, { windowsPathsNoEscape: t2 = false, magicalBraces: n2 = false } = {}) => {
-        let r2 = n2 ? t2 ? e3.replace(/[?*()[\]{}]/g, `[$&]`) : e3.replace(/[?*()[\]\\{}]/g, `\\$&`) : t2 ? e3.replace(/[?*()[\]]/g, `[$&]`) : e3.replace(/[?*()[\]\\]/g, `\\$&`), i2 = r2.charAt(0);
-        return i2 === `#` ? (t2 ? `[#]` : `\\#`) + r2.slice(1) : i2 === `!` ? (t2 ? `@(!)` : `\\!`) + r2.slice(1) : r2;
-      };
-    }));
-    var c = /* @__PURE__ */ e(((e2) => {
-      Object.defineProperty(e2, "__esModule", { value: true }), e2.unescape = void 0, e2.unescape = (t2, { windowsPathsNoEscape: n2 = false, magicalBraces: r2 = true } = {}) => n2 && t2.startsWith(`@(!)`) ? `!` + (0, e2.unescape)(t2.slice(4), { windowsPathsNoEscape: n2, magicalBraces: r2 }) : r2 ? n2 ? t2.replace(/\[([^/\\])\]/g, `$1`) : t2.replace(/\\.|\[([^/\\])\]/g, (e3, t3) => t3 ?? e3).replace(/\\([^/])/g, `$1`) : n2 ? t2.replace(/\[([^/\\{}])\]/g, `$1`) : t2.replace(/\\.|\[([^/\\{}])\]/g, (e3, t3) => t3 ?? e3).replace(/\\([^/{}])/g, `$1`);
     }));
     Object.defineProperty(exports, "__esModule", { value: true }), exports.unescape = exports.escape = exports.Minimatch = exports.match = exports.braceExpand = exports.defaults = exports.filter = exports.GLOBSTAR = exports.sep = exports.minimatch = void 0;
-    var l = n();
+    var s = n();
+    var c = r();
+    var l = i();
     var u = a();
     var d = o();
-    var f = s();
-    var p = c();
-    var m = 1e5;
-    var h = (e2) => Number.isFinite(e2) ? e2 : void 0;
-    var g = `allowWindowsEscape`;
-    var _ = (e2, t2, n2) => ((0, d.assertValidPattern)(t2), !n2?.nocomment && t2.charAt(0) === `#` ? false : A(t2, n2).match(e2));
-    exports.minimatch = _;
-    var v = /* @__PURE__ */ new Map();
-    var y = /* @__PURE__ */ new Map();
-    var b = 0;
-    var x = 0;
-    var S = 4096;
-    var C = (e2) => {
-      let t2 = 0;
-      for (let n3 of e2.globSet) if ((t2 += n3.length + 1) > S) return t2;
+    var f = 1e5;
+    var p = (e2) => Number.isFinite(e2) ? e2 : void 0;
+    var m = `allowWindowsEscape`;
+    var h = (e2, t2, n2) => ((0, l.assertValidPattern)(t2), !n2?.nocomment && t2.charAt(0) === `#` ? false : O(t2, n2).match(e2));
+    exports.minimatch = h;
+    var g = /* @__PURE__ */ new Map();
+    var _ = /* @__PURE__ */ new Map();
+    var v = 0;
+    var y = 0;
+    var b = 4096;
+    var x = (e2, t2) => {
       let n2 = 0;
+      for (let t3 of e2.globSet) if ((n2 += t3.length + 1) > b) return n2;
+      let r2 = 0;
       for (let t3 of e2.globParts) {
-        for (let e3 of t3) n2 += e3.length + 1;
-        if (n2 > S) return n2;
+        for (let e3 of t3) r2 += e3.length + 1;
+        if (r2 > b) return r2;
       }
-      return e2.pattern.length + Math.max(t2, n2);
+      return t2.length + Math.max(n2, r2);
     };
-    var w = (e2) => e2 === void 0 ? 0 : e2 ? 2 : 1;
-    var T = new Map(Object.keys({ nobrace: 0, nocomment: 0, nonegate: 0, noglobstar: 0, noext: 0, nonull: 0, partial: 0, dot: 0, nocase: 0, nocaseMagicOnly: 0, magicalBraces: 0, matchBase: 0, flipNegate: 0, preserveMultipleSlashes: 0, windowsNoMagicRoot: 0 }).map((e2, t2) => [e2, 24 * 3 ** t2]));
-    var E = (e2) => JSON.stringify(O(e2), (e3, t2) => typeof t2 == `string` ? `s` + t2 : typeof t2 == `number` && !Number.isFinite(t2) ? `n` + t2 : t2);
-    var D = (e2) => {
+    var S = (e2) => e2 === void 0 ? 0 : e2 ? 2 : 1;
+    var C = new Map(Object.keys({ nobrace: 0, nocomment: 0, nonegate: 0, noglobstar: 0, noext: 0, nonull: 0, partial: 0, dot: 0, nocase: 0, nocaseMagicOnly: 0, magicalBraces: 0, matchBase: 0, flipNegate: 0, preserveMultipleSlashes: 0, windowsNoMagicRoot: 0 }).map((e2, t2) => [e2, 24 * 3 ** t2]));
+    var w = (e2) => JSON.stringify(E(e2), (e3, t2) => typeof t2 == `string` ? `s` + t2 : typeof t2 == `number` && !Number.isFinite(t2) ? `n` + t2 : t2);
+    var T = (e2) => {
       let t2 = 0, n2 = false;
       for (let r2 in e2) {
         let i2 = e2[r2];
@@ -1461,16 +1605,16 @@ var require_index_min = __commonJS({
           case `windowsPathsNoEscape`:
             i2 && (n2 = true);
             break;
-          case g:
+          case m:
             i2 === false && (n2 = true);
             break;
           case `platform`: {
-            let n3 = i2 || j;
-            if (n3 === j) break;
+            let n3 = i2 || k;
+            if (n3 === k) break;
             if (n3 === `darwin`) t2 += 3;
             else if (n3 === `win32`) t2 += 6;
             else if (n3 === `linux`) t2 += 9;
-            else return E(e2);
+            else return w(e2);
             break;
           }
           case `optimizationLevel`:
@@ -1478,67 +1622,79 @@ var require_index_min = __commonJS({
             t2 += i2 >= 2 ? 1 : i2 >= 1 ? 0 : 2;
             break;
           case `braceExpandMax`:
-            if ((h(i2) ?? m) !== m) return E(e2);
+            if ((p(i2) ?? f) !== f) return w(e2);
             break;
           case `maxGlobstarRecursion`:
-            if ((h(i2) ?? 200) !== 200) return E(e2);
+            if ((p(i2) ?? 200) !== 200) return w(e2);
             break;
           case `normalize`:
-            if (i2 !== void 0) return E(e2);
+            if (i2 !== void 0) return w(e2);
             break;
           default:
-            t2 += (T.get(r2) ?? 0) * w(i2);
+            t2 += (C.get(r2) ?? 0) * S(i2);
         }
       }
       return n2 ? t2 + 12 : t2;
     };
-    var O = (e2) => {
+    var E = (e2) => {
       let t2 = /* @__PURE__ */ Object.create(null);
       for (let n2 in e2) t2[n2] = e2[n2];
       return t2;
     };
-    var k = {};
-    var A = (e2, t2) => {
-      t2 ||= k;
-      let n2 = D(t2), r2 = v.get(n2)?.get(e2);
+    var D = {};
+    var O = (e2, t2) => {
+      t2 ||= D;
+      let n2 = T(t2), r2 = g.get(n2)?.get(e2);
       if (r2) return r2;
-      r2 = y.get(n2)?.get(e2) ?? new $(e2, O(t2));
-      let i2 = C(r2);
-      if (i2 > S) return r2;
-      (b >= 256 || x + i2 > 32768) && (y = v, v = /* @__PURE__ */ new Map(), b = 0, x = 0);
-      let a2 = v.get(n2);
-      return a2 || v.set(n2, a2 = /* @__PURE__ */ new Map()), a2.set(e2, r2), b++, x += i2, r2;
+      r2 = _.get(n2)?.get(e2) ?? new $(e2, E(t2));
+      let i2 = x(r2, e2);
+      if (i2 > b) return r2;
+      (v >= 256 || y + i2 > 32768) && (_ = g, g = /* @__PURE__ */ new Map(), v = 0, y = 0);
+      let a2 = g.get(n2);
+      return a2 || g.set(n2, a2 = /* @__PURE__ */ new Map()), a2.set(e2, r2), v++, y += i2, r2;
     };
-    var j = typeof process == `object` && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : `posix`;
-    var M = { win32: { sep: `\\` }, posix: { sep: `/` } };
-    exports.sep = j === `win32` ? M.win32.sep : M.posix.sep, exports.minimatch.sep = exports.sep, exports.GLOBSTAR = /* @__PURE__ */ Symbol(`globstar **`), exports.minimatch.GLOBSTAR = exports.GLOBSTAR;
-    var N = (e2, t2) => {
+    var k = typeof process == `object` && process ? process.env?.__MINIMATCH_TESTING_PLATFORM__ || process.platform : `posix`;
+    var A = { win32: { sep: `\\` }, posix: { sep: `/` } };
+    exports.sep = k === `win32` ? A.win32.sep : A.posix.sep, exports.minimatch.sep = exports.sep, exports.GLOBSTAR = /* @__PURE__ */ Symbol(`globstar **`), exports.minimatch.GLOBSTAR = exports.GLOBSTAR;
+    var j = (e2, t2) => {
       let n2;
-      return (r2) => (n2 ??= A(e2, t2)).match(r2);
+      return (r2) => (n2 ??= O(e2, t2)).match(r2);
     };
-    exports.filter = N, exports.minimatch.filter = exports.filter;
-    var P = (e2, t2 = {}) => Object.assign({}, e2, t2);
-    var F = (e2) => {
-      if (!e2 || typeof e2 != `object` || !Object.keys(e2).length) return exports.minimatch;
-      let t2 = exports.minimatch;
-      return Object.assign((n2, r2, i2 = {}) => t2(n2, r2, P(e2, i2)), { Minimatch: class extends t2.Minimatch {
-        constructor(t3, n2 = {}) {
-          super(t3, P(e2, n2));
+    exports.filter = j, exports.minimatch.filter = exports.filter;
+    var M = (e2, t2 = {}) => {
+      let n2 = {};
+      for (let r2 of [e2, t2]) for (let e3 in r2) {
+        let t3 = r2[e3];
+        e3 === `__proto__` ? Object.assign(n2, { [e3]: t3 }) : n2[e3] = t3;
+      }
+      return n2;
+    };
+    var N = (e2) => {
+      let t2 = true;
+      if (e2 && typeof e2 == `object`) for (let n3 in e2) {
+        t2 = false;
+        break;
+      }
+      if (t2) return exports.minimatch;
+      let n2 = exports.minimatch;
+      return Object.assign((t3, r2, i2 = {}) => n2(t3, r2, M(e2, i2)), { Minimatch: class extends n2.Minimatch {
+        constructor(t3, n3 = {}) {
+          super(t3, M(e2, n3));
         }
-        static defaults(n2) {
-          return t2.defaults(P(e2, n2)).Minimatch;
+        static defaults(t3) {
+          return n2.defaults(M(e2, t3)).Minimatch;
         }
-      }, unescape: (n2, r2 = {}) => t2.unescape(n2, P(e2, r2)), escape: (n2, r2 = {}) => t2.escape(n2, P(e2, r2)), filter: (n2, r2 = {}) => t2.filter(n2, P(e2, r2)), defaults: (n2) => t2.defaults(P(e2, n2)), braceExpand: (n2, r2 = {}) => t2.braceExpand(n2, P(e2, r2)), match: (n2, r2, i2 = {}) => t2.match(n2, r2, P(e2, i2)), sep: t2.sep, GLOBSTAR: exports.GLOBSTAR });
+      }, unescape: (t3, r2 = {}) => n2.unescape(t3, M(e2, r2)), escape: (t3, r2 = {}) => n2.escape(t3, M(e2, r2)), filter: (t3, r2 = {}) => n2.filter(t3, M(e2, r2)), defaults: (t3) => n2.defaults(M(e2, t3)), braceExpand: (t3, r2 = {}) => n2.braceExpand(t3, M(e2, r2)), match: (t3, r2, i2 = {}) => n2.match(t3, r2, M(e2, i2)), sep: n2.sep, GLOBSTAR: exports.GLOBSTAR });
     };
-    exports.defaults = F, exports.minimatch.defaults = exports.defaults;
-    var ee = (e2, t2 = {}) => {
-      if ((0, d.assertValidPattern)(e2), t2.nobrace || !/\{(?:(?!\{).)*\}/.test(e2)) return [e2];
-      let n2 = e2.replace(/\\\\/g, `\\\\\\\\`);
-      return (t2.windowsPathsNoEscape || t2[g] === false) && (n2 = n2.replace(/\[([{}])\]/g, `[\\$1]`)), (0, l.expand)(n2, { max: h(t2.braceExpandMax) });
+    exports.defaults = N, exports.minimatch.defaults = exports.defaults;
+    var P = (e2, t2 = {}) => {
+      if ((0, l.assertValidPattern)(e2), t2.nobrace || !/\{(?:(?!\{).)*\}/s.test(e2)) return [e2];
+      let n2 = t2.windowsPathsNoEscape || t2[m] === false ? e2.replace(/\\/g, `\\\\`).replace(/\[([{}])\]/g, `[\\$1]`) : e2.replace(/\\\\/g, `\\\\\\\\`);
+      return (0, s.expand)(n2, { max: p(t2.braceExpandMax) });
     };
-    exports.braceExpand = ee, exports.minimatch.braceExpand = exports.braceExpand;
-    var te = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
-    var ne = (e2, t2) => {
+    exports.braceExpand = P, exports.minimatch.braceExpand = exports.braceExpand;
+    var F = /(?<![\\$])\{(-?\d+)\.\.(-?\d+)\}/g;
+    var I = (e2, t2) => {
       let n2 = [];
       for (let r2 = 0; r2 < e2.length; r2++) {
         let i2 = e2.charAt(r2);
@@ -1549,13 +1705,12 @@ var require_index_min = __commonJS({
       }
       return false;
     };
-    var re = (e2, t2, n2 = {}) => {
+    var L = (e2, t2, n2 = {}) => {
       let r2 = new $(t2, n2);
       return e2 = e2.filter((e3) => r2.match(e3)), r2.options.nonull && !e2.length && e2.push(t2), e2;
     };
-    exports.match = re, exports.minimatch.match = exports.match;
-    var I = /[?*]|[+@!]\(.*?\)|\[|\]/;
-    var L = (e2, t2) => {
+    exports.match = L, exports.minimatch.match = exports.match;
+    var R = (e2, t2) => {
       let n2 = t2 + 1;
       (e2.charAt(n2) === `!` || e2.charAt(n2) === `^`) && n2++;
       let r2 = false;
@@ -1566,28 +1721,32 @@ var require_index_min = __commonJS({
       }
       return -1;
     };
-    var ie = (e2, t2) => {
-      if (!t2 && (e2 === `+()` || e2 === `@()`)) return e2;
-      let n2 = ``;
-      for (let r2 = 0; r2 < e2.length; r2++) {
-        let i2 = e2.charAt(r2);
-        if (i2 === `\\`) n2 += e2.charAt(++r2) || i2;
-        else if (i2 === `*` || i2 === `?`) return;
-        else if (i2 === `[`) {
-          let t3 = L(e2, r2);
+    var z2 = (e2, t2) => {
+      if (!t2 && /^[?*+@]\(\)$/.test(e2)) return e2;
+      let n2 = ``, r2 = false;
+      for (let i2 = 0; i2 < e2.length; i2++) {
+        let a2 = e2.charAt(i2);
+        if (a2 === `\\`) n2 += e2.charAt(++i2) || a2;
+        else if (a2 === `*` || a2 === `?`) return;
+        else if (a2 === `[`) {
+          let t3 = R(e2, i2);
           if (t3 === -1) {
-            n2 += i2;
+            n2 += a2;
             continue;
           }
-          let a2 = e2.slice(r2 + 1, t3);
-          if (a2.startsWith(`\\`) && (a2 = a2.slice(1)), [...a2].length !== 1 || `!^`.includes(e2.charAt(r2 + 1))) return;
-          n2 += a2, r2 = t3;
-        } else if (!t2 && `+@!`.includes(i2) && e2.charAt(r2 + 1) === `(` && e2.includes(`)`, r2 + 2)) return;
-        else n2 += i2;
+          let o2 = e2.slice(i2 + 1, t3);
+          if (o2.startsWith(`\\`) && (o2 = o2.slice(1)), [...o2].length !== 1 || `!^`.includes(e2.charAt(i2 + 1))) return;
+          if (o2 === `.`) {
+            if (!n2) return;
+            r2 = true;
+          }
+          n2 += o2, i2 = t3;
+        } else if (!t2 && `+@!`.includes(a2) && e2.charAt(i2 + 1) === `(` && e2.includes(`)`, i2 + 2)) return;
+        else n2 += a2;
       }
-      return n2;
+      return r2 && U(n2) ? void 0 : n2;
     };
-    var R = (e2) => {
+    var B = (e2) => {
       let t2 = 0;
       for (let n2 = 0; n2 < e2.length - 1; n2++) {
         let r2 = e2.charAt(n2);
@@ -1595,10 +1754,10 @@ var require_index_min = __commonJS({
       }
       return t2;
     };
-    var ae = (e2) => {
-      if (R(e2) > 256) throw TypeError(`pattern has too many extglobs`);
+    var ee = (e2) => {
+      if (B(e2) > 256) throw TypeError(`pattern has too many extglobs`);
     };
-    var oe = (e2) => {
+    var te = (e2) => {
       if (/^[?*+@]\(\)$/.test(e2) || e2.includes(`[:`)) return false;
       let t2 = 0;
       for (let n2 = 0; n2 < e2.length; n2++) {
@@ -1606,7 +1765,7 @@ var require_index_min = __commonJS({
         if (r2 === `\\`) {
           if (++n2 === e2.length) return false;
         } else if (r2 === `[`) {
-          let t3 = L(e2, n2);
+          let t3 = R(e2, n2);
           if (t3 === -1) return false;
           n2 = t3;
         } else if (`+@!?*`.includes(r2) && e2.charAt(n2 + 1) === `(`) t2++, n2++;
@@ -1616,39 +1775,40 @@ var require_index_min = __commonJS({
       }
       return !t2;
     };
-    var z2;
-    var B;
-    var V = (e2, t2) => typeof e2 == `string` ? t2 === e2 : t2 !== `` && e2.testUnchecked(t2);
-    var H = (e2, t2, n2, r2, i2) => V(e2, t2) ? n2 : r2 !== void 0 && V(e2, r2) ? i2 : -1;
+    var V;
+    var H;
     var U = (e2) => e2 === `.` || e2 === `..`;
-    var W = (e2) => typeof e2 == `string` && /^[a-z]:$/i.test(e2);
-    var G = (e2) => typeof e2 == `string` && /^unc$/i.test(e2);
-    var K = (e2) => {
+    var W = (e2, t2) => typeof e2 == `string` ? t2 === e2 : t2 !== `` && e2.testUnchecked(t2) && !U(t2);
+    var ne = (e2, t2, n2, r2, i2) => W(e2, t2) ? n2 : r2 !== void 0 && W(e2, r2) ? i2 : -1;
+    var re = /^(?:\\\.(?:\\?\.)?|\.\\\.)$/;
+    var G = (e2) => typeof e2 == `string` && /^[a-z]:$/i.test(e2);
+    var K = (e2) => typeof e2 == `string` && /^unc$/i.test(e2);
+    var q = (e2) => {
       if (e2[0] !== `` || e2[1] !== ``) return -1;
-      let t2 = e2[2] === `?` ? G(e2[3]) ? 4 : -1 : 2, n2 = e2[t2], r2 = e2[t2 + 1];
+      let t2 = e2[2] === `?` ? K(e2[3]) ? 4 : -1 : 2, n2 = e2[t2], r2 = e2[t2 + 1];
       return t2 !== -1 && n2 !== void 0 && n2 !== `` && n2 !== exports.GLOBSTAR && r2 !== void 0 && r2 !== `` && r2 !== exports.GLOBSTAR ? t2 : -1;
     };
-    var q = (e2, t2) => !U(e2) && (t2 || !e2.startsWith(`.`));
-    var J = (e2, t2, n2, r2, i2) => {
+    var J = (e2, t2) => !U(e2) && (t2 || !e2.startsWith(`.`));
+    var Y = (e2, t2, n2, r2, i2) => {
       for (let a2 = t2; a2 < n2; ) {
         if (e2.charCodeAt(a2) === 46) {
           if (!r2) return true;
           let t4 = e2.charCodeAt(a2 + 1) === 46 ? a2 + 2 : a2 + 1;
-          if (t4 >= n2 || Y(e2.charCodeAt(t4), i2)) return true;
+          if (t4 >= n2 || X(e2.charCodeAt(t4), i2)) return true;
         }
-        let t3 = X(e2, a2, i2);
+        let t3 = Z(e2, a2, i2);
         if (t3 === -1) return false;
-        for (a2 = t3 + 1; a2 < n2 && Y(e2.charCodeAt(a2), i2); ) a2++;
+        for (a2 = t3 + 1; a2 < n2 && X(e2.charCodeAt(a2), i2); ) a2++;
       }
       return false;
     };
-    var Y = (e2, t2) => t2 === `/` ? e2 === 47 : t2 === `\\` ? e2 === 92 : e2 === 47 || e2 === 92;
-    var X = (e2, t2, n2) => {
+    var X = (e2, t2) => t2 === `/` ? e2 === 47 : t2 === `\\` ? e2 === 92 : e2 === 47 || e2 === 92;
+    var Z = (e2, t2, n2) => {
       if (n2 !== `both`) return e2.indexOf(n2, t2);
       let r2 = e2.indexOf(`/`, t2), i2 = e2.indexOf(`\\`, t2);
       return r2 === -1 ? i2 : i2 === -1 ? r2 : Math.min(r2, i2);
     };
-    var Z = (e2, t2, n2) => n2 === `both` ? Math.max(e2.lastIndexOf(`/`, t2), e2.lastIndexOf(`\\`, t2)) : e2.lastIndexOf(n2, t2);
+    var ie = (e2, t2, n2) => n2 === `both` ? Math.max(e2.lastIndexOf(`/`, t2), e2.lastIndexOf(`\\`, t2)) : e2.lastIndexOf(n2, t2);
     var Q = {};
     var $ = class {
       options;
@@ -1680,7 +1840,7 @@ var require_index_min = __commonJS({
       #l;
       #u = /* @__PURE__ */ new WeakMap();
       constructor(e2, t2 = {}) {
-        (0, d.assertValidPattern)(e2), t2 ||= {}, this.options = t2, this.maxGlobstarRecursion = h(t2.maxGlobstarRecursion) ?? 200, this.pattern = e2, this.platform = t2.platform || j, this.isWindows = this.platform === `win32`, this.windowsPathsNoEscape = !!t2.windowsPathsNoEscape || t2[g] === false, this.windowsPathsNoEscape && (this.pattern = this.pattern.replace(/\\/g, `/`)), this.preserveMultipleSlashes = !!t2.preserveMultipleSlashes, this.negate = false, this.nonegate = !!t2.nonegate, this.comment = false, this.empty = false, this.partial = !!t2.partial, this.nocase = !!this.options.nocase, this.windowsNoMagicRoot = t2.windowsNoMagicRoot === void 0 ? !!(this.isWindows && this.nocase) : t2.windowsNoMagicRoot, this.globSet = [], this.globParts = [], this.set = [], this.#e = !this.preserveMultipleSlashes, this.#n = (t2.optimizationLevel ?? 1) >= 2;
+        (0, l.assertValidPattern)(e2), t2 ||= {}, this.options = t2, this.maxGlobstarRecursion = p(t2.maxGlobstarRecursion) ?? 200, this.pattern = e2, this.platform = t2.platform || k, this.isWindows = this.platform === `win32`, this.windowsPathsNoEscape = !!t2.windowsPathsNoEscape || t2[m] === false, this.windowsPathsNoEscape && (this.pattern = this.pattern.replace(/\\/g, `/`)), this.preserveMultipleSlashes = !!t2.preserveMultipleSlashes, this.negate = false, this.nonegate = !!t2.nonegate, this.comment = false, this.empty = false, this.partial = !!t2.partial, this.nocase = !!this.options.nocase, this.windowsNoMagicRoot = t2.windowsNoMagicRoot === void 0 ? !!(this.isWindows && this.nocase) : t2.windowsNoMagicRoot, this.globSet = [], this.globParts = [], this.set = [], this.#e = !this.preserveMultipleSlashes, this.#n = (t2.optimizationLevel ?? 1) >= 2;
         let n2 = t2.normalize;
         this.#r = n2 === true ? `NFC` : n2 || void 0, this.make();
         let r2 = this.set.map((e3) => this.#f(e3));
@@ -1702,10 +1862,11 @@ var require_index_min = __commonJS({
       }
       #f(e2) {
         if (!this.isWindows) return -1;
-        if (W(e2[0])) return 0;
-        if (e2[0] === `` && e2[1] === `` && e2[2] === `?` && W(e2[3])) return 3;
-        let t2 = K(e2);
-        return t2 === -1 ? -1 : t2 + 1;
+        if (G(e2[0])) return 0;
+        let t2 = e2[0] === `` && e2[1] === `` && e2[2] === `?`;
+        if (t2 && G(e2[3])) return 3;
+        let n2 = q(e2);
+        return n2 === -1 ? t2 ? 2 : -1 : n2 + 1;
       }
       hasMagic() {
         if (this.options.magicalBraces && this.set.length > 1) return true;
@@ -1722,77 +1883,85 @@ var require_index_min = __commonJS({
           this.empty = true;
           return;
         }
-        this.parseNegate(), this.globSet = [...new Set(this.#T())];
-        let n2 = this.globSet.map((e3) => this.#E(e3));
+        this.parseNegate(), this.globSet = [...new Set(this.#D())];
+        let n2 = this.globSet.map((e3) => this.#k(e3));
         this.globParts = this.preprocess(n2), this.#c = true;
         let r2 = this.globParts.map((e3, t3, n3) => {
           if (this.isWindows && this.windowsNoMagicRoot) {
-            let t4 = e3[2] === `?` && G(e3[3]) ? 6 : 4, n4 = e3[0] === `` && e3[1] === `` && (e3[2] === `?` || !I.test(e3[2])) && e3.slice(3, t4).every((e4) => !I.test(e4)), r3 = /^[a-z]:/i.test(e3[0]);
-            if (n4) return [...e3.slice(0, t4).map((e4) => this.#d(e4)), ...e3.slice(t4).map((e4) => this.parse(e4))];
-            if (r3) return [this.#d(e3[0]), ...e3.slice(1).map((e4) => this.parse(e4))];
+            let t4 = e3[2] === `?` && K(e3[3]) ? 6 : 4, n4 = e3[0] === `` && e3[1] === `` ? e3.slice(0, t4).map((e4, t5) => t5 === 2 && e4 === `?` ? e4 : this.#O(e4)) : [];
+            if (n4.length && !n4.includes(void 0)) return [...n4.map((e4) => this.#d(e4)), ...e3.slice(t4).map((e4) => this.parse(e4))];
+            if (G(e3[0])) return [this.#d(e3[0]), ...e3.slice(1).map((e4) => this.parse(e4))];
           }
           return e3.map((e4) => this.parse(e4));
         });
         if (this.set = r2.filter((e3) => e3.indexOf(false) === -1), this.isWindows) for (let e3 = 0; e3 < this.set.length; e3++) {
           let t3 = this.set[e3];
-          t3[0] === `` && t3[1] === `` && this.globParts[e3][2] === `?` && (W(t3[3]) || G(this.globParts[e3][3])) && (G(this.globParts[e3][3]) && (t3[3] = `UNC`), t3[2] = `?`);
+          t3[0] === `` && t3[1] === `` && this.globParts[e3][2] === `?` && (G(t3[3]) || K(this.globParts[e3][3])) && (K(this.globParts[e3][3]) && (t3[3] = `UNC`), t3[2] = `?`);
         }
         t2.noext || this.mergeRows(), this.#c = false, this.set.forEach((e3, t3) => {
           for (let n3 = 0; n3 < e3.length; n3++) e3[n3] === Q && (e3[n3] = this.parse(this.globParts[t3][n3]));
         });
       }
       mergeRows() {
-        let e2 = true;
-        for (; e2; ) {
+        let e2 = true, t2 = 4 * this.set.length;
+        for (; e2 && t2 > 0; ) {
           if (e2 = false, this.set.length < 2) return;
-          let t2 = this.#p(), n2 = Math.max(0, ...this.set.map((e3) => e3.length));
-          for (let r2 = 0; r2 < n2; r2++) {
-            let n3 = /* @__PURE__ */ new Map(), i2 = this.set.length + 1;
-            this.set.forEach((e3, a3) => {
-              if (!(e3[r2] instanceof u.Matcher || e3[r2] === Q) || !oe(this.globParts[a3][r2])) return;
-              let { pre: o2, suf: s2 } = t2[a3], c2 = o2[r2] * i2 + s2[r2 + 1], l2 = n3.get(c2);
-              l2 ? l2.push(a3) : n3.set(c2, [a3]);
+          t2 -= this.set.length;
+          let { keys: n2, rekey: r2 } = this.#p(), i2 = Math.max(0, ...this.set.map((e3) => e3.length)), a2 = this.set.length + 1;
+          for (let t3 = 0; t3 < i2; t3++) {
+            let i3 = /* @__PURE__ */ new Map();
+            this.set.forEach((e3, r3) => {
+              if (!(e3[t3] instanceof c.Matcher || e3[t3] === Q) || !te(this.globParts[r3][t3])) return;
+              let { pre: o3, suf: s2 } = n2[r3], l2 = o3[t3] * a2 + s2[t3 + 1], u2 = i3.get(l2);
+              u2 ? u2.push(r3) : i3.set(l2, [r3]);
             });
-            let a2 = /* @__PURE__ */ new Set();
-            for (let e3 of n3.values()) {
+            let o2 = /* @__PURE__ */ new Set();
+            for (let e3 of i3.values()) {
               if (e3.length < 2) continue;
-              let [t3, ...n4] = e3, i3 = `@(${e3.map((e4) => this.globParts[e4][r2]).join(`|`)})`;
-              if (!(R(i3) > 256)) {
-                this.globParts[t3][r2] = i3, this.set[t3][r2] = this.parse(i3);
-                for (let e4 of n4) a2.add(e4);
+              let [n3, ...i4] = e3, a3 = `@(${e3.map((e4) => this.globParts[e4][t3]).join(`|`)})`;
+              if (!(a3.length > l.MAX_PATTERN_LENGTH || B(a3) > 256)) {
+                this.globParts[n3][t3] = a3, this.set[n3][t3] = this.parse(a3), r2(n3, t3);
+                for (let e4 of i4) o2.add(e4);
               }
             }
-            if (a2.size) {
-              if (e2 = true, this.set = this.set.filter((e3, t3) => !a2.has(t3)), this.globParts = this.globParts.filter((e3, t3) => !a2.has(t3)), this.set.length < 2) return;
-              t2 = this.#p();
+            if (o2.size) {
+              if (e2 = true, this.set = this.set.filter((e3, t4) => !o2.has(t4)), this.globParts = this.globParts.filter((e3, t4) => !o2.has(t4)), this.set.length < 2) return;
+              n2 = n2.filter((e3, t4) => !o2.has(t4));
             }
           }
         }
       }
       #p() {
-        let e2 = /* @__PURE__ */ new Map(), t2 = this.globParts.map((t3) => t3.map((t4) => {
-          let n3 = e2.get(t4);
-          return n3 === void 0 && e2.set(t4, n3 = e2.size), n3;
-        })), n2 = e2.size, r2 = Math.max(0, ...t2.map((e3) => e3.length)), i2 = t2.map((e3) => ({ pre: [0], suf: Array(e3.length + 1).fill(0) }));
-        for (let e3 = 0; e3 < r2; e3++) {
-          let r3 = /* @__PURE__ */ new Map();
-          t2.forEach((t3, a2) => {
-            if (e3 >= t3.length) return;
-            let { pre: o2 } = i2[a2], s2 = o2[e3] * n2 + t3[e3], c2 = r3.get(s2);
-            c2 === void 0 && r3.set(s2, c2 = r3.size + 1), o2.push(c2);
+        let e2 = /* @__PURE__ */ new Map(), t2 = (t3) => {
+          let n3 = e2.get(t3);
+          return n3 === void 0 && e2.set(t3, n3 = e2.size), n3;
+        }, n2 = this.globParts.map((e3) => e3.map(t2)), r2 = e2.size + this.globParts.length, i2 = Math.max(0, ...n2.map((e3) => e3.length)), a2 = n2.map((e3) => ({ pre: [0], suf: Array(e3.length + 1).fill(0) })), o2 = [];
+        for (let e3 = 0; e3 < i2; e3++) {
+          let t3 = /* @__PURE__ */ new Map();
+          o2.push(t3), n2.forEach((n3, i3) => {
+            if (e3 >= n3.length) return;
+            let { pre: o3 } = a2[i3], s2 = o3[e3] * r2 + n3[e3], c2 = t3.get(s2);
+            c2 === void 0 && t3.set(s2, c2 = t3.size + 1), o3.push(c2);
           });
         }
-        for (let e3 = r2 - 1; e3 >= 0; e3--) {
-          let r3 = /* @__PURE__ */ new Map();
-          t2.forEach((t3, a2) => {
-            if (e3 >= t3.length) return;
-            let { suf: o2 } = i2[a2], s2 = o2[e3 + 1] * n2 + t3[e3], c2 = r3.get(s2);
-            c2 === void 0 && r3.set(s2, c2 = r3.size + 1), o2[e3] = c2;
+        for (let e3 = i2 - 1; e3 >= 0; e3--) {
+          let t3 = /* @__PURE__ */ new Map();
+          n2.forEach((n3, i3) => {
+            if (e3 >= n3.length) return;
+            let { suf: o3 } = a2[i3], s2 = o3[e3 + 1] * r2 + n3[e3], c2 = t3.get(s2);
+            c2 === void 0 && t3.set(s2, c2 = t3.size + 1), o3[e3] = c2;
           });
         }
-        return i2;
+        return { keys: a2, rekey: (e3, n3) => {
+          let i3 = this.globParts[e3], { pre: s2 } = a2[e3];
+          for (let e4 = n3; e4 < i3.length; e4++) {
+            let n4 = o2[e4], a3 = s2[e4] * r2 + t2(i3[e4]), c2 = n4.get(a3);
+            c2 === void 0 && n4.set(a3, c2 = n4.size + 1), s2[e4 + 1] = c2;
+          }
+        } };
       }
       preprocess(e2) {
+        if (this.pattern.includes(`\\.`)) for (let t3 of e2) for (let e3 = 0; e3 < t3.length; e3++) re.test(t3[e3]) && (t3[e3] = t3[e3].replaceAll(`\\`, ``));
         if (this.options.noglobstar) for (let t3 of e2) for (let e3 = 0; e3 < t3.length; e3++) t3[e3] === `**` && (t3[e3] = `*`);
         let { optimizationLevel: t2 = 1 } = this.options;
         return t2 >= 2 ? (e2 = this.firstPhasePreProcess(e2), e2 = this.secondPhasePreProcess(e2)) : e2 = t2 >= 1 ? this.levelOneOptimize(e2) : this.adjascentGlobstarOptimize(e2), e2;
@@ -1810,11 +1979,11 @@ var require_index_min = __commonJS({
       }
       levelOneOptimize(e2) {
         return e2.map((e3) => {
-          let t2 = this.#f(e3) + 1;
-          return (e3 = e3.reduce((e4, n2) => {
+          let t2 = e3.length > 1 && e3[0] === ``, n2 = this.#f(e3) + 1;
+          return (e3 = e3.reduce((e4, t3) => {
             let r2 = e4[e4.length - 1];
-            return n2 === `**` && r2 === `**` ? e4 : n2 === `..` && e4.length > t2 && r2 && r2 !== `..` && r2 !== `.` && r2 !== `**` ? (e4.pop(), e4) : (e4.push(n2), e4);
-          }, [])).length === 0 ? [``] : e3;
+            return t3 === `**` && r2 === `**` ? e4 : t3 === `..` && e4.length > n2 && r2 && r2 !== `..` && r2 !== `.` && r2 !== `**` ? (e4.pop(), e4) : (e4.push(t3), e4);
+          }, [])).length === 0 ? [``] : t2 && e3.length === 1 && e3[0] === `` ? [``, ``] : e3;
         });
       }
       #m(e2) {
@@ -1822,26 +1991,26 @@ var require_index_min = __commonJS({
         e: for (let c2 = 0; c2 < this.set.length; c2++) {
           let l2 = this.set[c2], u2 = l2[l2.length - 1], d2 = n2 !== -1 && this.#o[c2] && u2 !== exports.GLOBSTAR;
           if (d2 && n2 === 0) {
-            let s3 = Z(e2, e2.length, t2);
+            let s3 = ie(e2, e2.length, t2);
             if (i2 = s3 + 1, (r2 = e2.slice(i2)) === `` && s3 >= 0) {
               let n3 = s3;
-              for (; n3 > 0 && Y(e2.charCodeAt(n3 - 1), t2); ) n3--;
-              o2 = n3 === 0 ? 0 : Z(e2, n3 - 1, t2) + 1, a2 = e2.slice(o2, n3);
+              for (; n3 > 0 && X(e2.charCodeAt(n3 - 1), t2); ) n3--;
+              o2 = n3 === 0 ? 0 : ie(e2, n3 - 1, t2) + 1, a2 = e2.slice(o2, n3);
             }
             let c3 = this.#n && (U(r2) || r2 === `` && a2 !== void 0 && U(a2));
             n2 = c3 ? -1 : 1, d2 = !c3;
           }
           let f2 = -1;
-          if (d2 && typeof u2 == `string` && (f2 = H(u2, r2, i2, a2, o2)) === -1) continue;
+          if (d2 && typeof u2 == `string` && (f2 = ne(u2, r2, i2, a2, o2)) === -1) continue;
           if (this.#t) {
             for (let t3 of this.#i[c2]) if (!e2.includes(t3)) continue e;
           }
-          if (d2 && typeof u2 == `object` && (f2 = H(u2, r2, i2, a2, o2)) === -1) continue;
+          if (d2 && typeof u2 == `object` && (f2 = ne(u2, r2, i2, a2, o2)) === -1) continue;
           let p2 = this.#a[c2];
           if (p2 === `base` && d2) return `yes`;
           if (p2 === `tail` && d2) {
-            if (this.#n && J(e2, 0, f2, true, t2)) return `maybe`;
-            if (!J(e2, 0, f2, s2, t2)) return `yes`;
+            if (this.#n && Y(e2, 0, f2, true, t2)) return `maybe`;
+            if (!Y(e2, 0, f2, s2, t2)) return `yes`;
           } else if (p2 === `mid` || p2 === `head`) {
             let n3 = this.#g(e2, l2, p2 === `head`, s2, t2);
             if (n3 !== `no`) return n3;
@@ -1852,99 +2021,103 @@ var require_index_min = __commonJS({
       #h(e2, t2, n2) {
         let r2 = !!this.options.dot, i2 = e2.length;
         if (n2 === `head`) {
-          if (i2 < 2 || !V(t2[0], e2[0])) return false;
-          for (let t3 = 1; t3 < i2; t3++) if (!q(e2[t3], r2)) return false;
+          if (i2 < 2 || !W(t2[0], e2[0])) return false;
+          for (let t3 = 1; t3 < i2; t3++) if (!J(e2[t3], r2)) return false;
           return true;
         }
         let a2 = t2[1];
         if (n2 === `tail`) {
           let t3 = i2 - 1;
-          if (!V(a2, e2[t3]) && (e2[t3] !== `` || i2 === 1 || !V(a2, e2[--t3]))) return false;
-          for (let n3 = 0; n3 < t3; n3++) if (!q(e2[n3], r2)) return false;
+          if (!W(a2, e2[t3]) && (e2[t3] !== `` || i2 === 1 || !W(a2, e2[--t3]))) return false;
+          for (let n3 = 0; n3 < t3; n3++) if (!J(e2[n3], r2)) return false;
           return true;
         }
         for (let t3 = 0; t3 < i2; t3++) {
-          if (V(a2, e2[t3]) && t3 + 1 < i2) {
+          if (W(a2, e2[t3]) && t3 + 1 < i2) {
             let n3 = t3 + 1;
-            for (; n3 < i2 && q(e2[n3], r2); ) n3++;
+            for (; n3 < i2 && J(e2[n3], r2); ) n3++;
             if (n3 === i2) return true;
           }
-          if (!q(e2[t3], r2)) return false;
+          if (!J(e2[t3], r2)) return false;
         }
         return false;
       }
       #g(e2, t2, n2, r2, i2) {
-        if (this.#n && J(e2, 0, e2.length, true, i2)) return `maybe`;
+        if (this.#n && Y(e2, 0, e2.length, true, i2)) return `maybe`;
         let a2 = t2[+!n2], o2 = 0;
-        for (let t3 = X(e2, o2, i2); t3 !== -1; t3 = X(e2, o2, i2)) {
+        for (let t3 = Z(e2, o2, i2); t3 !== -1; t3 = Z(e2, o2, i2)) {
           let s2 = t3 + 1;
-          for (; s2 < e2.length && Y(e2.charCodeAt(s2), i2); ) s2++;
-          if ((typeof a2 == `string` ? t3 - o2 === a2.length && e2.startsWith(a2, o2) : t3 > o2 && a2.testUnchecked(e2.slice(o2, t3))) && !J(e2, s2, e2.length, r2, i2)) return `yes`;
-          if (n2 || J(e2, o2, s2, r2, i2)) return `no`;
+          for (; s2 < e2.length && X(e2.charCodeAt(s2), i2); ) s2++;
+          if ((typeof a2 == `string` ? t3 - o2 === a2.length && e2.startsWith(a2, o2) : W(a2, e2.slice(o2, t3))) && !Y(e2, s2, e2.length, r2, i2)) return `yes`;
+          if (n2 || Y(e2, o2, s2, r2, i2)) return `no`;
           o2 = s2;
         }
         return `no`;
       }
       #_(e2) {
-        let t2 = z2;
+        let t2 = V;
         return t2?.f === e2 && t2.isWindows === this.isWindows && t2.preserveMultipleSlashes === this.preserveMultipleSlashes && t2.normalize === this.#r ? t2 : void 0;
       }
       #v(e2) {
-        let { isWindows: t2, preserveMultipleSlashes: n2 } = this, r2 = this.#E(t2 ? e2.split(`\\`).join(`/`) : e2), i2 = this.#r;
-        return i2 && (r2 = r2.map((e3) => e3.normalize(i2))), z2 = { f: e2, isWindows: t2, preserveMultipleSlashes: n2, normalize: i2, parts: r2 };
+        let { isWindows: t2, preserveMultipleSlashes: n2 } = this, r2 = this.#k(t2 ? e2.split(`\\`).join(`/`) : e2), i2 = this.#r;
+        return i2 && (r2 = r2.map((e3) => e3.normalize(i2))), V = { f: e2, isWindows: t2, preserveMultipleSlashes: n2, normalize: i2, parts: r2 };
       }
-      #y(e2) {
+      #y(e2, t2) {
+        return this.isWindows && t2 === 2 && e2[t2] === `.` && e2[0] === `` && e2[1] === ``;
+      }
+      #b(e2) {
         let t2 = [...e2], n2 = false;
         do {
           if (n2 = false, !this.preserveMultipleSlashes) {
             for (let e4 = 1; e4 < t2.length - 1; e4++) {
               let r3 = t2[e4];
-              e4 === 1 && r3 === `` && t2[0] === `` || r3 !== `.` && r3 !== `` || (n2 = true, t2.splice(e4, 1), e4--);
+              e4 === 1 && r3 === `` && t2[0] === `` || this.#y(t2, e4) || (r3 === `.` || r3 === ``) && (n2 = true, t2.splice(e4, 1), e4--);
             }
             t2[0] === `.` && t2.length === 2 && (t2[1] === `.` || t2[1] === ``) && (n2 = true, t2.pop());
           }
           let e3 = this.#f(t2) + 1, r2 = e3;
           for (; (r2 = t2.indexOf(`..`, r2 + 1)) !== -1; ) {
             let i2 = t2[r2 - 1];
-            i2 && i2 !== `.` && i2 !== `..` && i2 !== `**` && (n2 = true, t2.splice(r2 - 1, 2), r2 = Math.max(r2 - 2, e3));
+            i2 && i2 !== `.` && i2 !== `..` && (n2 = true, t2.splice(r2 - 1, 2), r2 = Math.max(r2 - 2, e3));
           }
         } while (n2);
-        return t2.length === 0 ? [``] : t2;
+        return t2.length === 0 ? [``] : e2.length > 1 && e2[0] === `` && t2.length === 1 && t2[0] === `` ? [``, ``] : t2;
       }
       firstPhasePreProcess(e2) {
-        let t2 = h(this.options.braceExpandMax) ?? m, n2 = 0, r2 = false;
+        let t2 = p(this.options.braceExpandMax) ?? f, n2 = 0, r2 = false;
         do {
           r2 = false;
           for (let i2 of e2) {
-            let a2 = -1;
-            for (; (a2 = i2.indexOf(`**`, a2 + 1)) !== -1; ) {
-              let o3 = a2;
-              for (; i2[o3 + 1] === `**`; ) o3++;
-              o3 > a2 && i2.splice(a2 + 1, o3 - a2);
-              let s3 = i2[a2 + 1], c2 = i2[a2 + 2], l2 = i2[a2 + 3];
-              if (s3 !== `..` || !c2 || c2 === `.` || c2 === `..` || !l2 || l2 === `.` || l2 === `..`) continue;
+            let a2 = i2.length > 1 && i2[0] === ``, o2 = -1;
+            for (; (o2 = i2.indexOf(`**`, o2 + 1)) !== -1; ) {
+              let a3 = o2;
+              for (; i2[a3 + 1] === `**`; ) a3++;
+              a3 > o2 && i2.splice(o2 + 1, a3 - o2);
+              let s3 = i2[o2 + 1], c3 = i2[o2 + 2], l2 = i2[o2 + 3];
+              if (s3 !== `..` || !c3 || c3 === `.` || c3 === `..` || !l2 || l2 === `.` || l2 === `..`) continue;
               let u2 = i2.length - 1;
               if (e2.length >= t2 || n2 + u2 > 1e6) throw RangeError(`optimizationLevel 2: too many patterns from '**/..'`);
-              r2 = true, i2.splice(a2, 1);
+              r2 = true, i2.splice(o2, 1);
               let d2 = i2.slice(0);
-              d2[a2] = `**`, n2 += u2, e2.push(d2), a2--;
+              d2[o2] = `**`, n2 += u2, e2.push(d2), o2--;
             }
             if (!this.preserveMultipleSlashes) {
               for (let e3 = 1; e3 < i2.length - 1; e3++) {
                 let t3 = i2[e3];
-                e3 === 1 && t3 === `` && i2[0] === `` || t3 !== `.` && t3 !== `` || (r2 = true, i2.splice(e3, 1), e3--);
+                e3 === 1 && t3 === `` && i2[0] === `` || this.#y(i2, e3) || (t3 === `.` || t3 === ``) && (r2 = true, i2.splice(e3, 1), e3--);
               }
               i2[0] === `.` && i2.length === 2 && (i2[1] === `.` || i2[1] === ``) && (r2 = true, i2.pop());
             }
-            let o2 = this.#f(i2) + 1, s2 = o2;
-            for (; (s2 = i2.indexOf(`..`, s2 + 1)) !== -1; ) {
-              let e3 = i2[s2 - 1];
+            let s2 = this.#f(i2) + 1, c2 = s2;
+            for (; (c2 = i2.indexOf(`..`, c2 + 1)) !== -1; ) {
+              let e3 = i2[c2 - 1];
               if (e3 && e3 !== `.` && e3 !== `..` && e3 !== `**`) {
                 r2 = true;
-                let e4 = s2 === 1 && i2[s2 + 1] === `**` ? [`.`] : [];
-                i2.splice(s2 - 1, 2, ...e4), i2.length === 0 && i2.push(``), s2 = Math.max(s2 - 2, o2);
+                let e4 = c2 === 1 && i2[c2 + 1] === `**` ? [`.`] : [];
+                i2.splice(c2 - 1, 2, ...e4), i2.length === 0 && i2.push(``), c2 = Math.max(c2 - 2, s2);
               }
             }
+            a2 && i2.length === 1 && i2[0] === `` && i2.push(``);
           }
         } while (r2);
         return e2;
@@ -1959,26 +2132,34 @@ var require_index_min = __commonJS({
           for (let n3 = 0; n3 < e3.length; n3++) e3[n3] === `*` && t3.push(n3);
           t3.length && r2.set(t3.join(`,`), t3);
         }
-        if (!r2.size || n2.length * r2.size > 1e5) return n2;
-        let { dot: i2 } = this.options;
-        return n2.filter((e3) => {
+        return !r2.size || n2.length * r2.size > 1e5 ? n2 : n2.filter((e3) => {
           for (let n3 of r2.values()) {
             if (n3[n3.length - 1] >= e3.length) continue;
-            let r3 = [...e3], a2 = true, o2 = false;
+            let r3 = [...e3], i2 = true, a2 = false;
             for (let t3 of n3) {
               let n4 = e3[t3];
               if (n4 !== `*`) {
-                if (!n4 || n4 === `**` || !i2 && n4.startsWith(`.`)) {
-                  a2 = false;
+                if (!this.#x(n4)) {
+                  i2 = false;
                   break;
                 }
-                r3[t3] = `*`, o2 = true;
+                r3[t3] = `*`, a2 = true;
               }
             }
-            if (a2 && o2 && t2.has(r3.join(`/`))) return false;
+            if (i2 && a2 && t2.has(r3.join(`/`))) return false;
           }
           return true;
         });
+      }
+      #x(e2) {
+        if (!e2 || e2 === `**`) return false;
+        if (!this.#r && !e2.includes(`.`)) return true;
+        if (this.#r || /[\\[(]/.test(e2)) {
+          let t2 = z2(e2, !!this.options.noext);
+          if (t2 === void 0) return false;
+          e2 = this.#d(t2);
+        }
+        return J(e2, !!this.options.dot);
       }
       parseNegate() {
         if (this.nonegate) return;
@@ -1986,8 +2167,8 @@ var require_index_min = __commonJS({
         for (let r2 = 0; r2 < e2.length && e2.charAt(r2) === `!`; r2++) t2 = !t2, n2++;
         n2 && (this.pattern = e2.slice(n2)), this.negate = t2;
       }
-      #b(e2, t2, n2, r2) {
-        let i2 = 0, a2 = 0, o2 = this.isWindows ? K(t2) : -1, s2 = o2 === -1 ? -1 : K(n2);
+      #S(e2, t2, n2, r2) {
+        let i2 = 0, a2 = 0, o2 = this.isWindows ? q(t2) : -1, s2 = o2 === -1 ? -1 : q(n2);
         if (s2 !== -1) {
           let e3 = n2[s2], r3 = n2[s2 + 1];
           typeof e3 != `string` || typeof r3 != `string` ? (i2 = o2, a2 = s2) : t2[o2].toLowerCase() === e3.toLowerCase() && t2[o2 + 1].toLowerCase() === r3.toLowerCase() && (i2 = o2 + 2, a2 = s2 + 2);
@@ -1998,22 +2179,22 @@ var require_index_min = __commonJS({
             t4.toLowerCase() === r4.toLowerCase() && (a2 = l2 + 1, i2 = c2 + 1);
           }
         }
-        return e2 = t2, n2.includes(exports.GLOBSTAR) ? this.#x(e2, n2, r2, i2, a2) : this.#w(e2, n2, r2, i2, a2);
+        return e2 = t2, n2.includes(exports.GLOBSTAR) ? this.#C(e2, n2, r2, i2, a2) : this.#E(e2, n2, r2, i2, a2);
       }
-      #x(e2, t2, n2, r2, i2) {
-        let { head: a2, body: o2, tail: s2, segments: c2 } = this.#S(t2, n2, i2);
+      #C(e2, t2, n2, r2, i2) {
+        let { head: a2, body: o2, tail: s2, segments: c2 } = this.#w(t2, n2, i2);
         if (a2.length) {
           let t3 = r2 + a2.length;
-          if (!this.#w(e2, a2, n2, r2, 0, t3)) return false;
+          if (!this.#E(e2, a2, n2, r2, 0, t3)) return false;
           r2 += a2.length, i2 += a2.length;
         }
         let l2 = 0;
         if (s2.length) {
           if (s2.length + r2 > e2.length) return false;
           let t3 = e2.length - s2.length;
-          if (this.#w(e2, s2, n2, t3, 0)) l2 = s2.length;
+          if (this.#E(e2, s2, n2, t3, 0)) l2 = s2.length;
           else {
-            if (e2[e2.length - 1] !== `` || r2 + s2.length === e2.length || (t3--, !this.#w(e2, s2, n2, t3, 0))) return false;
+            if (e2[e2.length - 1] !== `` || r2 + s2.length === e2.length || (t3--, !this.#E(e2, s2, n2, t3, 0))) return false;
             l2 = s2.length + 1;
           }
         }
@@ -2025,9 +2206,9 @@ var require_index_min = __commonJS({
           }
           return n2 || t3;
         }
-        return !!this.#C(e2, c2, e2.length - l2, r2, 0, n2, 0, !!l2, Array(c2.length).fill(-1));
+        return !!this.#T(e2, c2, e2.length - l2, r2, 0, n2, 0, !!l2, Array(c2.length).fill(-1));
       }
-      #S(e2, t2, n2) {
+      #w(e2, t2, n2) {
         let r2 = this.#u.get(e2);
         r2 || (r2 = [], this.#u.set(e2, r2));
         let i2 = n2 * 2 + +!!t2, a2 = r2[i2];
@@ -2040,7 +2221,7 @@ var require_index_min = __commonJS({
         let h2 = { head: c2, body: l2, tail: u2, segments: d2 };
         return r2[i2] = h2, h2;
       }
-      #C(e2, t2, n2, r2, i2, a2, o2, s2, c2) {
+      #T(e2, t2, n2, r2, i2, a2, o2, s2, c2) {
         let l2 = t2[i2];
         if (!l2) {
           if (a2) return r2 >= n2 || r2 === n2 - 1 && e2[r2] === ``;
@@ -2054,8 +2235,8 @@ var require_index_min = __commonJS({
         let [u2, d2] = l2, f2 = a2 ? n2 : n2 - d2;
         for (; r2 <= f2; ) {
           if (r2 <= c2[i2]) return false;
-          if (c2[i2] = r2, this.#w(e2, u2, a2, r2, 0, r2 + u2.length) && o2 < this.maxGlobstarRecursion) {
-            let l4 = this.#C(e2, t2, n2, r2 + u2.length, i2 + 1, a2, o2 + 1, s2, c2);
+          if (c2[i2] = r2, this.#E(e2, u2, a2, r2, 0, r2 + u2.length) && o2 < this.maxGlobstarRecursion) {
+            let l4 = this.#T(e2, t2, n2, r2 + u2.length, i2 + 1, a2, o2 + 1, s2, c2);
             if (l4 !== false) return l4;
           }
           if (r2 === f2) break;
@@ -2065,11 +2246,11 @@ var require_index_min = __commonJS({
         }
         return a2 || null;
       }
-      #w(e2, t2, n2, r2, i2, a2 = e2.length) {
+      #E(e2, t2, n2, r2, i2, a2 = e2.length) {
         let o2, s2, c2, l2;
         for (o2 = r2, s2 = i2, l2 = Math.min(a2, e2.length), c2 = t2.length; o2 < l2 && s2 < c2; o2++, s2++) {
           let n3 = t2[s2], r3 = e2[o2];
-          if (n3 === false || n3 === exports.GLOBSTAR || !V(n3, r3)) return false;
+          if (n3 === false || n3 === exports.GLOBSTAR || !W(n3, r3)) return false;
         }
         if (o2 === l2 && s2 === c2) return true;
         if (o2 === l2) return n2;
@@ -2079,12 +2260,12 @@ var require_index_min = __commonJS({
       braceExpand() {
         return (0, exports.braceExpand)(this.pattern, this.options);
       }
-      #T() {
+      #D() {
         let { pattern: e2 } = this;
         if (this.options.nobrace) return this.braceExpand();
         let t2 = 57344;
         for (; e2.includes(String.fromCharCode(t2)); ) if (++t2 > 63743) return this.braceExpand();
-        let n2 = String.fromCharCode(t2), r2 = false, i2 = e2.replace(te, (e3, t3, i3) => {
+        let n2 = String.fromCharCode(t2), r2 = false, i2 = e2.replace(F, (e3, t3, i3) => {
           let a3 = Number(t3), o2 = Number(i3);
           return !Number.isSafeInteger(a3) || !Number.isSafeInteger(o2) || Math.abs(a3 - o2) + 1 < 100 ? e3 : (r2 = true, `${n2}${t3}..${i3}${n2}`);
         });
@@ -2092,22 +2273,29 @@ var require_index_min = __commonJS({
         let a2 = (0, exports.braceExpand)(i2, this.options);
         for (let e3 of a2) for (let t3 of e3.split(`/`)) {
           let e4 = t3.indexOf(`[`);
-          if (e4 !== -1 && e4 < t3.lastIndexOf(n2) || !this.options.noext && ne(t3, n2)) return this.braceExpand();
+          if (e4 !== -1 && e4 < t3.lastIndexOf(n2) || !this.options.noext && I(t3, n2)) return this.braceExpand();
         }
         return this.#l = n2, a2;
       }
+      #O(e2) {
+        let t2 = this.#l;
+        return t2 && e2.includes(t2) ? void 0 : z2(e2, !!this.options.noext);
+      }
       parse(e2) {
-        (0, d.assertValidPattern)(e2);
+        (0, l.assertValidPattern)(e2);
         let t2 = this.options;
         if (e2 === `**`) return exports.GLOBSTAR;
         if (e2 === ``) return ``;
-        let { nocase: n2, nocaseMagicOnly: r2, noext: i2 = false, dot: a2, normalize: o2 } = t2, s2 = this.#l, c2 = s2 && e2.includes(s2) ? void 0 : ie(e2, i2);
-        if (c2 !== void 0 && (!n2 || r2 || e2.toUpperCase() === e2.toLowerCase())) return this.#d(c2);
+        let { nocase: n2, nocaseMagicOnly: r2, noext: i2 = false, dot: a2, normalize: o2 } = t2, s2 = this.#O(e2);
+        if (s2 !== void 0) {
+          let e3 = this.#d(s2);
+          if (!n2 || r2 || e3.toUpperCase() === e3.toLowerCase()) return e3;
+        }
         if (this.#c) return Q;
-        let l2 = this.#s.get(e2);
-        return l2 || (i2 || ae(e2), l2 = new u.Matcher(e2, { nocase: n2, noext: i2, dot: a2, normalize: o2, ...s2 && { rangeMark: s2 } }), this.#s.set(e2, l2)), l2;
+        let u2 = this.#s.get(e2);
+        return u2 || (i2 || ee(e2), u2 = new c.Matcher(e2, { nocase: n2, noext: i2, dot: a2, normalize: o2, ...this.#l && { rangeMark: this.#l } }), this.#s.set(e2, u2)), u2;
       }
-      #E(e2) {
+      #k(e2) {
         return this.preserveMultipleSlashes ? e2.split(`/`) : this.isWindows && /^\/\/[^/]+/.test(e2) ? [``, ...e2.split(/\/+/)] : e2.split(/\/+/);
       }
       match(e2, t2 = this.partial) {
@@ -2116,19 +2304,19 @@ var require_index_min = __commonJS({
         if (e2 === `/` && t2) return true;
         let n2 = this.options, r2 = this.#_(e2);
         if (!r2) {
-          if (!t2 && !this.#r && (this.#e || this.#t) && B !== e2) {
-            B = e2;
+          if (!t2 && !this.#r && (this.#e || this.#t) && H !== e2) {
+            H = e2;
             let t3 = this.#m(e2);
             if (t3 === `no`) return !n2.flipNegate && this.negate;
             if (t3 === `yes`) return n2.flipNegate ? true : !this.negate;
           }
           r2 = this.#v(e2);
         }
-        let i2 = r2.parts, a2 = this.#n ? r2.resolved ??= this.#y(i2) : i2, o2 = this.set, s2 = i2[i2.length - 1];
+        let i2 = r2.parts, a2 = this.#n ? r2.resolved ??= this.#b(i2) : i2, o2 = this.set, s2 = i2[i2.length - 1];
         if (!s2) for (let e3 = i2.length - 2; !s2 && e3 >= 0; e3--) s2 = i2[e3];
         for (let e3 = 0; e3 < o2.length; e3++) {
           let r3 = o2[e3], c2 = t2 ? void 0 : this.#a[e3];
-          if (c2 === `base` ? V(r3[0], s2) : c2 ? this.#h(a2, r3, c2) : n2.matchBase && r3.length === 1 ? this.#b([s2], [s2], r3, t2) : this.#b(i2, a2, r3, t2)) return n2.flipNegate ? true : !this.negate;
+          if (!t2 && r3.length === 1 && r3[0] === `` ? a2.length === 1 && a2[0] === `` : c2 === `base` ? W(r3[0], s2) : c2 ? this.#h(a2, r3, c2) : n2.matchBase && r3.length === 1 ? this.#S([s2], [s2], r3, t2) : this.#S(i2, a2, r3, t2)) return n2.flipNegate ? true : !this.negate;
         }
         return !n2.flipNegate && this.negate;
       }
@@ -2137,14 +2325,14 @@ var require_index_min = __commonJS({
       }
     };
     exports.Minimatch = $;
-    var se = s();
+    var ae = a();
     Object.defineProperty(exports, "escape", { enumerable: true, get: function() {
-      return se.escape;
+      return ae.escape;
     } });
-    var ce = c();
+    var oe = o();
     Object.defineProperty(exports, "unescape", { enumerable: true, get: function() {
-      return ce.unescape;
-    } }), exports.minimatch.Minimatch = $, exports.minimatch.escape = f.escape, exports.minimatch.unescape = p.unescape;
+      return oe.unescape;
+    } }), exports.minimatch.Minimatch = $, exports.minimatch.escape = u.escape, exports.minimatch.unescape = d.unescape;
   }
 });
 
@@ -18770,7 +18958,7 @@ async function acquireRefreshLock(deps) {
 }
 
 // src/version.ts
-var CLIENT_VERSION = true ? "2026.12.4-qa.29" : "0.0.0-dev";
+var CLIENT_VERSION = true ? "2026.12.4-qa.34" : "0.0.0-dev";
 function compareVersions(a, b) {
   const pa = a.split(".").map((n) => parseInt(n, 10) || 0);
   const pb = b.split(".").map((n) => parseInt(n, 10) || 0);
@@ -20149,13 +20337,15 @@ async function lastLogLine() {
 async function gatherStatus(now = Date.now()) {
   const config2 = await loadConfig();
   const creds = await readCredentials();
+  const unknown2 = creds === null && config2.control_url.replace(/\/+$/, "") !== DEFAULT_CONTROL_URL;
+  const known = (url2, fallback) => unknown2 && url2 === fallback ? "(set when you sign in)" : url2;
   return {
     loggedIn: creds !== null,
     accessTokenExpired: creds !== null && creds.expires_at <= now,
     sessionExpired: creds?.refresh_rejected_at !== void 0,
     account: creds ? accountFromToken(creds.access_token) : null,
-    engineUrl: config2.engine_url,
-    issuerUrl: config2.issuer_url,
+    engineUrl: known(config2.engine_url, DEFAULT_ENGINE_URL),
+    issuerUrl: known(config2.issuer_url, DEFAULT_ISSUER_URL),
     version: CLIENT_VERSION,
     lastSync: await lastLogLine(),
     // Same exclusion list the scan honours, so the count only covers work that will
@@ -20889,7 +21079,7 @@ async function authHeaderCommand() {
 }
 
 // src/commands/rules.ts
-import { lstat as lstat4, readdir as readdir9, readFile as readFile20, rmdir, unlink as unlink3, writeFile as writeFile13 } from "fs/promises";
+import { lstat as lstat4, readdir as readdir9, readFile as readFile20, rmdir, unlink as unlink3, writeFile as writeFile14 } from "fs/promises";
 import { join as join21 } from "path";
 import { createInterface } from "readline/promises";
 
@@ -21554,6 +21744,7 @@ async function applyBundle(input2) {
   const result = { changed: [], reverted: [], skippedChanged: null, agentsLinkWarning };
   for (const op of ops) {
     const full = join17(root, op.path);
+    await input2.onWrite?.();
     const tmp = op.after === null ? null : await writeAtomic(full, op.after);
     await input2.beforeRename?.(op.path);
     if (await readOrNull(full) !== op.before) {
@@ -21582,6 +21773,7 @@ async function applyBundle(input2) {
   const lockText = serializeLock(lock);
   const lockFull = join17(root, LOCK_PATH);
   if (await readOrNull(lockFull) !== lockText) {
+    await input2.onWrite?.();
     const tmp = await writeAtomic(lockFull, lockText);
     await rename9(tmp, lockFull).catch(async (err) => {
       await rm13(tmp, { force: true });
@@ -21599,7 +21791,7 @@ function restoredAgents(text, atHead) {
   const restored = headRegion ? replaceRegion(text, here, headRegion.block) : removeRegion(text, here);
   return restored.replace(/^\uFEFF/, "").trim() === "" && atHead === null ? null : restored;
 }
-async function restoreToHead(root, gitDir2, now, disk, head) {
+async function restoreToHead(root, gitDir2, now, disk, head, onWrite) {
   const paths = [...new Set([...disk?.files ?? [], ...head?.files ?? []].map((e) => e.path))];
   for (const p of paths) await checkPath(root, "lock", p);
   if ((await lstat3(join17(root, ".granthiaai")).catch(() => null))?.isSymbolicLink()) throw new RefusedPath("lock", LOCK_PATH);
@@ -21615,8 +21807,9 @@ async function restoreToHead(root, gitDir2, now, disk, head) {
   const reverted = [];
   const put = async (path, before, text, copy) => {
     const full = join17(root, path);
-    const current = await readOrNull(full);
-    if (current === text || current !== before) return;
+    if (await readOrNull(full) === text) return;
+    await onWrite?.();
+    if (await readOrNull(full) !== before) return;
     if (copy !== void 0) reverted.push({ path, copy: await saveCopy({ root, gitDir: gitDir2, now }, path, copy) });
     if (text === null) {
       await unlink2(full);
@@ -21651,10 +21844,12 @@ async function restoreToHead(root, gitDir2, now, disk, head) {
 
 // src/rules/sync-lock.ts
 import { randomBytes as randomBytes3 } from "crypto";
-import { link, mkdir as mkdir14, open as open5, readFile as readFile17, rename as rename10, rm as rm14 } from "fs/promises";
+import { link, mkdir as mkdir14, open as open5, readFile as readFile17, rename as rename10, rm as rm14, writeFile as writeFile12 } from "fs/promises";
 import { hostname as hostname4 } from "os";
 import { join as join18 } from "path";
 var OTHER_HOST_STALE_MS = 2 * 60 * 1e3;
+var WRITE_MARK = "rules-sync.mark";
+var readWriteMark = (gitDir2) => readFile17(join18(gitDir2, "granthiaai", WRITE_MARK), "utf-8").catch(() => null);
 function alive(pid) {
   try {
     process.kill(pid, 0);
@@ -21663,20 +21858,21 @@ function alive(pid) {
     return err.code === "EPERM";
   }
 }
-async function stale(path, now) {
+async function liveHolder(path, now) {
   let h;
   try {
     h = JSON.parse(await readFile17(path, "utf-8"));
   } catch {
-    return true;
+    return null;
   }
-  if (typeof h.pid !== "number" || typeof h.host !== "string" || typeof h.at !== "number") return true;
-  return h.host === hostname4() ? !alive(h.pid) : now - h.at > OTHER_HOST_STALE_MS;
+  if (typeof h.pid !== "number" || typeof h.host !== "string" || typeof h.at !== "number") return null;
+  return (h.host === hostname4() ? alive(h.pid) : now - h.at <= OTHER_HOST_STALE_MS) ? h : null;
 }
-async function syncLockHeld(gitDir2, now) {
-  const path = join18(gitDir2, "granthiaai", "rules-sync.lock");
-  const exists5 = await readFile17(path, "utf-8").then(() => true, () => false);
-  return exists5 && !await stale(path, now);
+var stale = async (path, now) => await liveHolder(path, now) === null;
+async function syncWriting(gitDir2, now) {
+  const holder = await liveHolder(join18(gitDir2, "granthiaai", "rules-sync.lock"), now);
+  if (!holder) return false;
+  return holder.token === void 0 || holder.token === await readWriteMark(gitDir2);
 }
 async function acquireSyncLock(gitDir2, now) {
   const dir = join18(gitDir2, "granthiaai");
@@ -21685,9 +21881,19 @@ async function acquireSyncLock(gitDir2, now) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const fh = await open5(path, "wx");
-      await fh.writeFile(JSON.stringify({ pid: process.pid, host: hostname4(), at: now }));
+      const token = randomBytes3(8).toString("hex");
+      await fh.writeFile(JSON.stringify({ pid: process.pid, host: hostname4(), at: now, token }));
       await fh.close();
-      return { release: () => rm14(path, { force: true }) };
+      let marked = false;
+      return {
+        writing: async () => {
+          if (marked) return;
+          await rm14(join18(dir, WRITE_MARK), { force: true });
+          await writeFile12(join18(dir, WRITE_MARK), token);
+          marked = true;
+        },
+        release: () => rm14(path, { force: true })
+      };
     } catch (err) {
       if (err.code !== "EEXIST") throw err;
       if (attempt > 0 || !await stale(path, now)) return null;
@@ -21726,7 +21932,7 @@ async function syncRepo(input2, deps) {
   const reason = await guardReason(root);
   if (reason) return { kind: "guarded", reason };
   const dir = await gitDir(root);
-  const held = input2.lockHeld ? { release: async () => void 0 } : await acquireSyncLock(dir, deps.now().getTime());
+  const held = input2.lock ?? await acquireSyncLock(dir, deps.now().getTime());
   if (!held) return { kind: "busy" };
   try {
     const latest = await deps.client.bundle(bundleTargets(input2.tools));
@@ -21747,7 +21953,7 @@ async function syncRepo(input2, deps) {
         if (branch) {
           let restored;
           try {
-            restored = await restoreToHead(root, dir, deps.now(), previous, head);
+            restored = await restoreToHead(root, dir, deps.now(), previous, head, held.writing);
           } catch (err) {
             if (err instanceof NotUtf8) return { kind: "not_utf8" };
             if (!(err instanceof RefusedPath)) throw err;
@@ -21774,6 +21980,7 @@ async function syncRepo(input2, deps) {
         tools: input2.tools,
         declined: input2.declined,
         now: deps.now(),
+        onWrite: held.writing,
         ...deps.beforeRename ? { beforeRename: deps.beforeRename } : {}
       });
     } catch (err) {
@@ -21781,10 +21988,10 @@ async function syncRepo(input2, deps) {
       if (!(err instanceof RefusedPath)) throw err;
       return { kind: "refused", source: err.source, path: err.path };
     }
-    if (result.skippedChanged) return { kind: "partial", path: result.skippedChanged, reverted: result.reverted };
+    if (result.skippedChanged) return { kind: "partial", path: result.skippedChanged, changed: result.changed.map((c) => c.path), reverted: result.reverted };
     return { kind: "applied", previous, target, tools: input2.tools, result };
   } finally {
-    await held.release();
+    if (!input2.lock) await held.release();
   }
 }
 
@@ -21794,9 +22001,15 @@ import { join as join20, relative as relative3 } from "path";
 
 // src/rules/session-cache.ts
 import { createHash as createHash5, randomBytes as randomBytes4 } from "crypto";
-import { mkdir as mkdir15, readFile as readFile18, rename as rename11, rm as rm15, writeFile as writeFile12 } from "fs/promises";
+import { mkdir as mkdir15, readFile as readFile18, rename as rename11, rm as rm15, writeFile as writeFile13 } from "fs/promises";
 import { join as join19, resolve } from "path";
+var shownPathFor = (gitDir2) => `${pathFor(gitDir2)}.shown`;
+async function fileState(root, path) {
+  const text = await readFile18(join19(root, path), "utf-8").catch(() => null);
+  return text === null ? "absent" : createHash5("sha256").update(text).digest("hex");
+}
 var pathFor = (gitDir2) => join19(granthiaaiDir(), "rules", `${createHash5("sha256").update(resolve(gitDir2)).digest("hex")}.json`);
+var outcomeKey = (e) => JSON.stringify([e.refreshed_at, e.outcome]);
 function valid(v, gitDir2) {
   const e = v;
   return !!e && e.schema === 1 && e.git_dir === resolve(gitDir2) && typeof e.enabled === "boolean" && typeof e.refreshed_at === "number" && typeof e.shown === "boolean" && (e.outcome === null || typeof e.outcome === "object" && typeof e.outcome.kind === "string");
@@ -21804,19 +22017,26 @@ function valid(v, gitDir2) {
 async function readTreeEntry(gitDir2) {
   try {
     const v = JSON.parse(await readFile18(pathFor(gitDir2), "utf-8"));
-    return valid(v, gitDir2) ? v : null;
+    if (!valid(v, gitDir2)) return null;
+    const shown = await readFile18(shownPathFor(gitDir2), "utf-8").catch(() => null);
+    return { ...v, shown: v.shown || shown === outcomeKey(v) };
   } catch {
     return null;
   }
 }
-async function writeTreeEntry(entry) {
-  const path = pathFor(entry.git_dir);
+async function replaceFile2(path, text) {
   await mkdir15(join19(granthiaaiDir(), "rules"), { recursive: true });
   const tmp = `${path}.${process.pid}.${randomBytes4(4).toString("hex")}`;
-  await writeFile12(tmp, JSON.stringify({ ...entry, git_dir: resolve(entry.git_dir) }), { mode: 384 });
+  await writeFile13(tmp, text, { mode: 384 });
   await rename11(tmp, path);
 }
-var deleteTreeEntry = (gitDir2) => rm15(pathFor(gitDir2), { force: true });
+var writeTreeEntry = (entry) => replaceFile2(pathFor(entry.git_dir), JSON.stringify({ ...entry, git_dir: resolve(entry.git_dir) }));
+var markShown = (entry) => replaceFile2(shownPathFor(entry.git_dir), outcomeKey(entry));
+var clearShown = (gitDir2) => rm15(shownPathFor(gitDir2), { force: true });
+async function deleteTreeEntry(gitDir2) {
+  await rm15(pathFor(gitDir2), { force: true });
+  await clearShown(gitDir2);
+}
 
 // src/commands/rules-notice.ts
 var readOrNull2 = (p) => readFile19(p, "utf-8").catch(() => null);
@@ -21830,10 +22050,13 @@ async function changedFromHead(root, disk, head) {
 async function rulesNotice(input2) {
   const root = await repoRoot(input2.cwd);
   if (!root) return null;
+  const dir = await gitDir(root);
+  const writing = async () => syncWriting(dir, Date.now());
+  const mark = await readWriteMark(dir);
+  const quiet = await writing();
   const diskText = await workingTreeView(root).read(LOCK_PATH);
   const lock = diskText === null ? null : parseLock(diskText);
   if (!lock) return null;
-  const dir = await gitDir(root);
   const entry = await readTreeEntry(dir);
   if (entry && !entry.enabled) return null;
   const outcome = entry?.outcome ?? null;
@@ -21845,12 +22068,11 @@ async function rulesNotice(input2) {
       `Org rules: reverted a hand edit in ${revertedFiles.join(", ")} (copy in ${relative3(root, dir)}/granthiaai/reverted/). Rules change in the Granthia dashboard.`
     );
   }
-  const writing = async () => syncLockHeld(dir, Date.now());
-  const quiet = await writing();
   const findings = quiet ? [] : await localFindings(workingTreeView(root), lock);
   const blocked = outcome?.kind === "not_utf8" && !await agentsIsUtf8(root);
   for (const f of findings) {
     if (blocked && "path" in f && f.path === "AGENTS.md") continue;
+    if ("path" in f && entry?.part_way?.[f.path] === await fileState(root, f.path)) continue;
     if (f.state === "missing") lines2.push(`Org rules: ${f.path} is missing. It is restored at the next sync.`);
     if (f.state === "modified") lines2.push(`Org rules: ${f.path} was edited. It is restored at the next sync.`);
   }
@@ -21873,11 +22095,9 @@ async function rulesNotice(input2) {
   }
   if (unshown && (revertedFiles.length > 0 || outcome?.kind === "skipped")) {
     await input2.beforeMark?.();
-    const latest = await writing() ? null : await readTreeEntry(dir);
-    const unchanged = latest !== null && latest.refreshed_at === entry.refreshed_at && JSON.stringify(latest.outcome) === JSON.stringify(entry.outcome);
-    if (unchanged && !input2.expired?.()) await writeTreeEntry({ ...latest, shown: true });
+    if (!input2.expired?.()) await markShown(entry);
   }
-  if (!quiet && await writing()) {
+  if (!quiet && (await writing() || await readWriteMark(dir) !== mark)) {
     const fromDisk = (l) => / is missing\. | was edited\. |^Org rules updated to /.test(l);
     return finish(lines2.filter((l) => !fromDisk(l)));
   }
@@ -21935,7 +22155,7 @@ async function run(cwd, deps) {
     if (before && now - before.refreshed_at < SESSION_SYNC_INTERVAL_MS) return;
     entry = before ?? { schema: 1, git_dir: dir, enabled: true, refreshed_at: 0, outcome: null, shown: false };
     const out = await syncRepo(
-      { root, previous, tools: previous.tools, declined: previous.declined, mode: "session", lockHeld: true },
+      { root, previous, tools: previous.tools, declined: previous.declined, mode: "session", lock: held },
       deps
     );
     if (out.kind === "busy") return;
@@ -21945,7 +22165,13 @@ async function run(cwd, deps) {
     const enabled = out.kind === "paused" ? false : out.kind === "failed" ? entry.enabled : true;
     const refreshed_at = outcome.kind === "skipped" || outcome.kind === "not_utf8" ? entry.refreshed_at : now;
     const fresh = outcome.kind === "reverted" || outcome.kind === "deferred" && (outcome.reverted?.length ?? 0) > 0;
-    entry = { ...entry, enabled, refreshed_at, outcome, shown: fresh || !same(entry.outcome, outcome) ? false : entry.shown };
+    const news = fresh || !same(entry.outcome, outcome);
+    entry = { ...entry, enabled, refreshed_at, outcome, ...news ? { shown: false } : {} };
+    if (out.kind === "partial") {
+      entry.part_way = { ...entry.part_way };
+      for (const p of out.changed) entry.part_way[p] = await fileState(root, p);
+    } else if (out.kind === "applied" || out.kind === "deferred") delete entry.part_way;
+    if (news) await clearShown(dir);
     await writeTreeEntry(entry);
   } finally {
     await held.release();
@@ -22196,7 +22422,7 @@ async function removeAll(root, paths, lock) {
         await unlink3(full);
         changed.push(`  ${path} (removed)`);
       } else {
-        await writeFile13(full, rest);
+        await writeFile14(full, rest);
         changed.push(`  ${path}`);
       }
       continue;
@@ -22337,7 +22563,7 @@ async function rulesCommand(argv) {
   process.exitCode = result.exit;
 }
 
-// src/index.ts
+// src/help.ts
 var USAGE = `Granthia CLI
 
 Usage:
@@ -22347,7 +22573,125 @@ Usage:
   granthiaai sync     Sync sessions (Stop hook = targeted; manual = full scan)
   granthiaai purge    Delete captures that were set aside as undeliverable
   granthiaai rules   Org rules: init, sync, check, remove
-  granthiaai update   Update Granthia and its Node now (--channel, --rollback-node)`;
+  granthiaai update   Update Granthia and its Node now (--channel, --rollback-node)
+
+Run granthiaai <command> --help for one command.`;
+var TOOLS = `Tool ids: ${ORG_RULES_TOOLS.join(", ")}.`;
+var HELP = /* @__PURE__ */ new Map([
+  [
+    "login",
+    `Usage: granthiaai login [--headless]
+
+Sign in to Granthia in the browser. Background sync and search then use that account.
+
+Options:
+  --headless   Print a link and a code to open on any device, for a machine without a browser`
+  ],
+  [
+    "logout",
+    `Usage: granthiaai logout
+
+Sign out on this machine. Background sync stops until you sign in again.`
+  ],
+  [
+    "status",
+    `Usage: granthiaai status
+
+Show the version, the signed-in account, the addresses in use, the last sync and what is waiting to be sent.`
+  ],
+  [
+    "sync",
+    `Usage: granthiaai sync
+
+Send every conversation on this machine that has not been sent yet. In Claude Code this happens by itself.`
+  ],
+  [
+    "purge",
+    `Usage: granthiaai purge
+
+Delete the unsent copies of conversations that were set aside, because they could not be sent or their
+project is excluded from sync. It does not ask first. Conversations still waiting to be sent are kept.`
+  ],
+  [
+    "rules",
+    `Usage: granthiaai rules <init|sync|check|remove>
+
+Your organisation's rules for AI coding tools, in the current git repository.
+
+  granthiaai rules init     Set them up
+  granthiaai rules sync     Update them to the latest published version, or change the tools
+  granthiaai rules check    Compare them with the published version
+  granthiaai rules remove   Remove them
+
+Run granthiaai rules <command> --help for its options.`
+  ],
+  [
+    "rules init",
+    `Usage: granthiaai rules init [--tools <ids>]
+
+Write your organisation's published rules into this repository. Commit the files it lists.
+
+Options:
+  --tools <ids>   The AI tools to write them for, separated by commas. Without it you are asked.
+
+${TOOLS}`
+  ],
+  [
+    "rules sync",
+    `Usage: granthiaai rules sync [--add <ids>] [--remove <ids>]
+
+Bring this repository's rules to the latest published version and repair changed or missing files.
+Commit the files it lists.
+
+Options:
+  --add <ids>      Also write the rules for these AI tools, separated by commas
+  --remove <ids>   Stop writing them for these AI tools
+
+${TOOLS}`
+  ],
+  [
+    "rules check",
+    `Usage: granthiaai rules check
+
+List every way this repository's rules differ from the published version, without changing a file.
+Exits with 1 when it finds any and 0 when it finds none.
+
+While signed out or offline it cannot compare with the published version: it checks only for changed or
+missing files, says which checks it skipped, and can still exit with 0. It also exits with 0 while your
+organisation's rules are paused.`
+  ],
+  [
+    "rules remove",
+    `Usage: granthiaai rules remove [--yes]
+
+Remove Granthia's rules from this repository at once, without asking. Your own text in AGENTS.md is kept.
+Only when the lock file (.granthiaai/rules.lock.json) is missing or unreadable does it list what it found
+and ask first.
+
+Options:
+  --yes   Do not ask in that case either`
+  ],
+  [
+    "update",
+    `Usage: granthiaai update [--channel <name>] [--rollback-node]
+
+Update Granthia and the Node it runs on now. This also happens by itself about once a day.
+
+Options:
+  --channel <name>   Follow the stable or the beta channel from now on
+  --rollback-node    Go back to the previous Node, and do not install the current one again`
+  ]
+]);
+function helpFor(args) {
+  const [command = "", ...rest] = args;
+  if (command === "help") return about(rest);
+  if (!HELP.has(command)) return null;
+  const asks = rest.some((a) => a === "--help" || a === "-h") || rest[0] === "help" || command === "rules" && rest[1] === "help";
+  return asks ? about(args) : null;
+}
+var about = ([command = "", sub = ""]) => HELP.get(`${command} ${sub}`) ?? HELP.get(command) ?? USAGE;
+
+// src/index.ts
 async function readHookPayload() {
   if (process.stdin.isTTY) return null;
   const chunks = [];
@@ -22362,6 +22706,11 @@ async function readHookPayload() {
 }
 async function main() {
   const command = process.argv[2];
+  const help = helpFor(process.argv.slice(2));
+  if (help !== null) {
+    console.log(help);
+    return;
+  }
   await maybeStartBackgroundUpdate(command);
   switch (command) {
     // Prints only the version: the updater's smoke test runs it with a new runtime.
@@ -22421,7 +22770,6 @@ async function main() {
       return;
     }
     case void 0:
-    case "help":
     case "--help":
     case "-h":
       console.log(USAGE);
@@ -22434,6 +22782,11 @@ async function main() {
       process.exitCode = 1;
       return;
   }
+}
+for (const stream of [process.stdout, process.stderr]) {
+  stream.on("error", (err) => {
+    if (err.code !== "EPIPE") throw err;
+  });
 }
 main().catch((err) => {
   console.error(err.message);
